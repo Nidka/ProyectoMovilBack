@@ -1,0 +1,2457 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "API REST y WebSocket para sistema de transporte universitario en bus.\\n\\n**Autenticación**: incluye el JWT en el header `Authorization: Bearer \u003ctoken\u003e`.",
+        "title": "Rutas Backend API",
+        "contact": {
+            "name": "Helkore Support",
+            "email": "pepo.kadin@gmail.com"
+        },
+        "version": "1.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/api/v1",
+    "paths": {
+        "/auth/login": {
+            "post": {
+                "description": "Autentica al usuario con slug de universidad, correo y contraseña; devuelve un JWT.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Iniciar sesión",
+                "parameters": [
+                    {
+                        "description": "Credenciales",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_auth_application.LoginInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_auth_application.LoginOutput"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Revoca la sesión activa del token JWT enviado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Cerrar sesión",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el ID de usuario, universidad, rol y sesión extraídos del JWT.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Datos del usuario autenticado",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/conductores": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todos los conductores activos de la universidad.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Listar conductores",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/configuracion": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todos los parámetros del sistema. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Listar configuraciones",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/configuracion/{clave}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el valor de un parámetro del sistema. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Obtener configuración por clave",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Clave de la configuración",
+                        "name": "clave",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Modifica el valor de un parámetro del sistema. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Actualizar configuración",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Clave de la configuración",
+                        "name": "clave",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Nuevo valor",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/flota": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todas las unidades de transporte de la universidad.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Flota"
+                ],
+                "summary": "Listar flota",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Registra un nuevo bus/unidad en la flota de la universidad. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Flota"
+                ],
+                "summary": "Crear unidad de transporte",
+                "parameters": [
+                    {
+                        "description": "Datos de la unidad",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/modules_flota_delivery.FlotaCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/flota/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve los datos de una unidad de transporte.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Flota"
+                ],
+                "summary": "Obtener unidad por ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la unidad",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Modifica los datos de una unidad de transporte existente. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Flota"
+                ],
+                "summary": "Actualizar unidad",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la unidad",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Campos a actualizar",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/modules_flota_delivery.FlotaUpdateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/incidencias": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "El conductor registra un evento extraordinario durante la jornada (accidente, falla, etc.).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Reportar incidencia",
+                "parameters": [
+                    {
+                        "description": "Datos de la incidencia",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_incidencia_application.ReportInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/incidencias/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el detalle de una incidencia específica.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Obtener incidencia por ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la incidencia",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/incidencias/{id}/resolver": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marca la incidencia como resuelta. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Resolver incidencia",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la incidencia",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve las jornadas de la universidad. Filtro opcional: ?activas=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Listar jornadas",
+                "parameters": [
+                    {
+                        "type": "boolean",
+                        "description": "Solo jornadas activas",
+                        "name": "activas",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "El conductor inicia su jornada de trabajo indicando la unidad y ruta asignadas.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Iniciar jornada",
+                "parameters": [
+                    {
+                        "description": "Datos de inicio de jornada",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_jornada_application.StartInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Ya existe una jornada activa",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/activa": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve la jornada en curso del conductor autenticado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Jornada activa del conductor",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Sin jornada activa",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve los datos de una jornada específica.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Obtener jornada por ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/auditoria": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todos los eventos registrados para la jornada. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Log de auditoría de una jornada",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/eta": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el ETA actual hacia cada paradero de la jornada.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ETA"
+                ],
+                "summary": "ETAs de una jornada",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "El conductor publica el tiempo estimado de llegada (segundos) al próximo paradero.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ETA"
+                ],
+                "summary": "Actualizar ETA de un paradero",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "ETA a publicar",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_eta_application.UpsertInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/eta/{paraderoID}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el tiempo estimado de llegada (en segundos) al paradero indicado.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "ETA"
+                ],
+                "summary": "ETA hacia un paradero específico",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID del paradero",
+                        "name": "paraderoID",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/fin": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marca la jornada como finalizada (activa=false) y registra la hora de fin.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jornadas"
+                ],
+                "summary": "Finalizar jornada",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/incidencias": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Lista todas las incidencias reportadas durante la jornada indicada.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Incidencias"
+                ],
+                "summary": "Incidencias de una jornada",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/telemetria": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve los últimos N puntos GPS de la jornada (máx. por query param limit).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Telemetría"
+                ],
+                "summary": "Historial de telemetría",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Límite de registros (default 50)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "El conductor envía coordenadas GPS que se persisten y transmiten vía WebSocket.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Telemetría"
+                ],
+                "summary": "Registrar posición GPS",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Datos de telemetría",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_telemetria_application.RecordInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/telemetria/latest": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el punto GPS más reciente de la jornada.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Telemetría"
+                ],
+                "summary": "Última posición GPS",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{id}/telemetria/stream": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Actualiza la posición en tiempo real vía WebSocket. Envía pings cada 54 s; cierra si no hay pong.",
+                "tags": [
+                    "Telemetría"
+                ],
+                "summary": "Stream GPS en tiempo real (WebSocket)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la jornada",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {}
+            }
+        },
+        "/paraderos": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todos los paraderos activos de la universidad con coordenadas.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Paraderos"
+                ],
+                "summary": "Listar paraderos",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Registra un paradero con coordenadas PostGIS. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Paraderos"
+                ],
+                "summary": "Crear paradero",
+                "parameters": [
+                    {
+                        "description": "Datos del paradero",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.CreateParaderoInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/rutas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todas las rutas activas de la universidad.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Listar rutas",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Registra una nueva ruta de bus con trazado GeoJSON opcional. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Crear ruta",
+                "parameters": [
+                    {
+                        "description": "Datos de la ruta",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.CreateRutaInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/rutas/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve una ruta con su trazado GeoJSON y la lista ordenada de paraderos.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Obtener ruta con paraderos",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la ruta",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Modifica nombre, color y margen de geofencing de una ruta. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Actualizar ruta",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la ruta",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Campos a actualizar",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.UpdateRutaInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/rutas/{id}/paraderos": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Vincula un paradero existente a la ruta en el orden indicado. Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Agregar paradero a ruta",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la ruta",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "paradero_id y orden",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/rutas/{id}/paraderos/{paradero_id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Desvincula un paradero de la ruta. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rutas"
+                ],
+                "summary": "Quitar paradero de ruta",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID de la ruta",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID del paradero",
+                        "name": "paradero_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/universidades": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todas las universidades registradas. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Universidades"
+                ],
+                "summary": "Listar universidades",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/modules_universidad_delivery.UniversidadOutput"
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Provisionamos un nuevo tenant con la función crear_universidad(). Solo administradores.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Universidades"
+                ],
+                "summary": "Crear universidad",
+                "parameters": [
+                    {
+                        "description": "Datos de la universidad",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/modules_universidad_delivery.UniversidadCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/modules_universidad_delivery.UniversidadOutput"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/universidades/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve los datos de una universidad. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Universidades"
+                ],
+                "summary": "Obtener universidad por ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "UUID de la universidad",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/modules_universidad_delivery.UniversidadOutput"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/usuarios": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve todos los usuarios de la universidad del token. Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Listar usuarios",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Crea un usuario (estudiante, conductor o administrador) bajo la universidad del token.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Crear usuario",
+                "parameters": [
+                    {
+                        "description": "Datos del usuario",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/modules_usuario_delivery.UsuarioCreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/usuarios/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve los datos de un usuario por su UUID.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Obtener usuario por ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "UUID del usuario",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marca el usuario como inactivo (soft delete). Solo administradores.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Desactivar usuario",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "UUID del usuario",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/usuarios/{id}/estudiante": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Devuelve el perfil extendido de un usuario con rol estudiante.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Usuarios"
+                ],
+                "summary": "Perfil de estudiante",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "UUID del usuario",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "github_com_helkore_rutas-backend_core_apperror.ErrorResponse": {
+            "description": "Error response",
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "mensaje descriptivo del error"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_auth_application.LoginInput": {
+            "type": "object",
+            "required": [
+                "correo",
+                "password",
+                "universidad_slug"
+            ],
+            "properties": {
+                "correo": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 6
+                },
+                "universidad_slug": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_auth_application.LoginOutput": {
+            "type": "object",
+            "properties": {
+                "sesion": {
+                    "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_auth_domain.Sesion"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_auth_domain.Sesion": {
+            "type": "object",
+            "properties": {
+                "emitido_en": {
+                    "type": "string"
+                },
+                "expira_en": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "revocado": {
+                    "type": "boolean"
+                },
+                "usuario_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_eta_application.UpsertInput": {
+            "type": "object",
+            "required": [
+                "eta_segundos",
+                "jornada_id",
+                "paradero_id"
+            ],
+            "properties": {
+                "eta_segundos": {
+                    "type": "integer"
+                },
+                "jornada_id": {
+                    "type": "integer"
+                },
+                "paradero_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_incidencia_application.ReportInput": {
+            "type": "object",
+            "required": [
+                "jornada_id",
+                "tipo"
+            ],
+            "properties": {
+                "descripcion": {
+                    "type": "string"
+                },
+                "jornada_id": {
+                    "type": "integer"
+                },
+                "lat": {
+                    "type": "number"
+                },
+                "lng": {
+                    "type": "number"
+                },
+                "tipo": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_jornada_application.StartInput": {
+            "type": "object",
+            "required": [
+                "ruta_id",
+                "unidad_id"
+            ],
+            "properties": {
+                "ruta_id": {
+                    "type": "integer"
+                },
+                "unidad_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_ruta_application.CreateParaderoInput": {
+            "type": "object",
+            "required": [
+                "lat",
+                "lng",
+                "nombre"
+            ],
+            "properties": {
+                "descripcion": {
+                    "type": "string"
+                },
+                "es_terminal": {
+                    "type": "boolean"
+                },
+                "lat": {
+                    "type": "number"
+                },
+                "lng": {
+                    "type": "number"
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_ruta_application.CreateRutaInput": {
+            "type": "object",
+            "required": [
+                "color_hex",
+                "nombre"
+            ],
+            "properties": {
+                "color_hex": {
+                    "type": "string"
+                },
+                "margen_m": {
+                    "type": "integer"
+                },
+                "nombre": {
+                    "type": "string"
+                },
+                "trazado": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_helkore_rutas-backend_modules_ruta_domain.Coordenada"
+                    }
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_ruta_application.UpdateRutaInput": {
+            "type": "object",
+            "required": [
+                "color_hex",
+                "nombre"
+            ],
+            "properties": {
+                "activa": {
+                    "type": "boolean"
+                },
+                "color_hex": {
+                    "type": "string"
+                },
+                "margen_m": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "nombre": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_ruta_domain.Coordenada": {
+            "type": "object",
+            "properties": {
+                "lat": {
+                    "type": "number"
+                },
+                "lng": {
+                    "type": "number"
+                }
+            }
+        },
+        "github_com_helkore_rutas-backend_modules_telemetria_application.RecordInput": {
+            "type": "object",
+            "required": [
+                "lat",
+                "lng"
+            ],
+            "properties": {
+                "lat": {
+                    "type": "number"
+                },
+                "lng": {
+                    "type": "number"
+                },
+                "precision": {
+                    "type": "number"
+                },
+                "rumbo": {
+                    "type": "integer"
+                },
+                "velocidad": {
+                    "type": "number"
+                }
+            }
+        },
+        "modules_flota_delivery.FlotaCreateRequest": {
+            "type": "object",
+            "required": [
+                "capacidad",
+                "numero",
+                "placa"
+            ],
+            "properties": {
+                "capacidad": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 40
+                },
+                "numero": {
+                    "type": "string",
+                    "example": "Bus-001"
+                },
+                "placa": {
+                    "type": "string",
+                    "example": "ABC-123"
+                }
+            }
+        },
+        "modules_flota_delivery.FlotaUpdateRequest": {
+            "type": "object",
+            "required": [
+                "capacidad",
+                "numero",
+                "placa"
+            ],
+            "properties": {
+                "activa": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "capacidad": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "example": 40
+                },
+                "numero": {
+                    "type": "string",
+                    "example": "Bus-001"
+                },
+                "placa": {
+                    "type": "string",
+                    "example": "ABC-123"
+                }
+            }
+        },
+        "modules_universidad_delivery.UniversidadCreateRequest": {
+            "type": "object",
+            "required": [
+                "nombre",
+                "slug"
+            ],
+            "properties": {
+                "logo_url": {
+                    "type": "string",
+                    "example": "https://cdn.example.com/logo.png"
+                },
+                "nombre": {
+                    "type": "string",
+                    "example": "Universidad Nacional"
+                },
+                "slug": {
+                    "type": "string",
+                    "example": "uni-nacional"
+                }
+            }
+        },
+        "modules_universidad_delivery.UniversidadOutput": {
+            "type": "object",
+            "properties": {
+                "activa": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "logo_url": {
+                    "type": "string"
+                },
+                "nombre": {
+                    "type": "string",
+                    "example": "Universidad Nacional"
+                },
+                "slug": {
+                    "type": "string",
+                    "example": "uni-nacional"
+                }
+            }
+        },
+        "modules_usuario_delivery.UsuarioCreateRequest": {
+            "type": "object",
+            "required": [
+                "apellidos",
+                "correo",
+                "nombres",
+                "password",
+                "rol_id"
+            ],
+            "properties": {
+                "apellidos": {
+                    "type": "string",
+                    "example": "Pérez"
+                },
+                "codigo_upn": {
+                    "type": "string",
+                    "example": "U20230001"
+                },
+                "correo": {
+                    "type": "string",
+                    "example": "juan@uni.edu.pe"
+                },
+                "facultad": {
+                    "type": "string",
+                    "example": "Ingeniería"
+                },
+                "licencia": {
+                    "type": "string",
+                    "example": "LIC-001"
+                },
+                "nombres": {
+                    "type": "string",
+                    "example": "Juan"
+                },
+                "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "secret123"
+                },
+                "rol_id": {
+                    "type": "integer",
+                    "enum": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "example": 1
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "JWT obtenido en POST /auth/login. Formato: Bearer \u003ctoken\u003e",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    }
+}

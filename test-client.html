@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>UPN Rutas</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f18;--surface:#141622;--card:#1a1d2e;--border:#252840;
+  --accent:#6366f1;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;
+  --amber:#f59e0b;--purple:#a855f7;--text:#e2e8f0;--muted:#64748b;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+.screen{display:none;width:100%;height:100vh;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;border:none;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover:not(:disabled){background:#4f52d8}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover:not(:disabled){background:#dc2626}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}.btn-ghost:hover:not(:disabled){background:var(--surface)}
+.btn-sm{padding:6px 12px;font-size:13px;border-radius:6px}
+.btn-amber{background:var(--amber);color:#000}.btn-amber:hover:not(:disabled){background:#d97706}
+.btn-green{background:var(--green);color:#000}.btn-green:hover:not(:disabled){background:#16a34a}
+
+/* Forms */
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.form-group label{font-size:13px;font-weight:600;color:var(--muted)}
+.form-group input,.form-group select,.form-group textarea{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:10px 12px;border-radius:8px;font-size:14px;width:100%;outline:none;
+  transition:border-color .15s
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group input.error,.form-group select.error{border-color:var(--red)}
+.form-group .field-error{font-size:12px;color:var(--red);margin-top:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=color]{padding:4px;height:42px;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--accent)}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card-sm{padding:14px}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-green{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.15);color:var(--red)}
+.badge-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.badge-blue{background:rgba(34,211,238,.15);color:var(--cyan)}
+.badge-purple{background:rgba(168,85,247,.15);color:var(--purple)}
+.badge-muted{background:rgba(100,116,139,.15);color:var(--muted)}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table.table{width:100%;border-collapse:collapse;font-size:13px}
+table.table th{background:var(--surface);padding:10px 14px;text-align:left;font-size:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+table.table td{padding:10px 14px;border-bottom:1px solid rgba(37,40,64,.5)}
+table.table tr:last-child td{border-bottom:none}
+table.table tbody tr:hover{background:rgba(255,255,255,.02)}
+
+/* Toast */
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:14px;max-width:340px;pointer-events:auto;transform:translateX(120%);transition:transform .3s cubic-bezier(.34,1.56,.64,1);display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateX(0)}
+.toast.toast-success{border-color:var(--green);color:var(--green)}
+.toast.toast-error{border-color:var(--red);color:var(--red)}
+.toast.toast-info{border-color:var(--accent);color:var(--accent)}
+
+/* Spinner */
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{position:absolute;inset:0;background:rgba(13,15,24,.7);display:flex;align-items:center;justify-content:center;z-index:100;border-radius:inherit}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ===== AUTH SCREEN ===== */
+#screen-auth{align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo h1{font-size:22px;font-weight:700;color:var(--text)}
+.auth-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.tab-bar{display:flex;background:var(--surface);border-radius:8px;padding:3px;margin-bottom:24px;gap:3px}
+.tab-btn{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s}
+.tab-btn.active{background:var(--accent);color:#fff}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+.rol-selector{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.rol-option{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px;background:var(--surface);border:2px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s;font-size:12px;font-weight:600;color:var(--muted)}
+.rol-option .rol-icon{font-size:28px}
+.rol-option.selected{border-color:var(--accent);color:var(--accent);background:rgba(99,102,241,.08)}
+
+/* ===== STUDENT SCREEN ===== */
+#screen-student{position:relative}
+.student-header{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:relative;z-index:400;flex-shrink:0}
+.student-header .brand{font-weight:700;font-size:16px}
+.student-header .right{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+#student-map{flex:1;position:relative;z-index:1}
+.bottom-panel{position:absolute;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);border-radius:16px 16px 0 0;z-index:300;transition:transform .3s;max-height:260px;display:flex;flex-direction:column}
+.bottom-panel.collapsed{transform:translateY(calc(100% - 48px))}
+.panel-handle{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;cursor:pointer;flex-shrink:0}
+.panel-handle h3{font-size:14px;font-weight:700}
+.panel-handle .right{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.panel-content{overflow-y:auto;padding:0 12px 12px}
+.bus-list-item{display:flex;align-items:center;gap:12px;padding:10px;background:var(--surface);border-radius:8px;margin-bottom:6px;cursor:pointer;transition:background .15s}
+.bus-list-item:hover{background:rgba(99,102,241,.1)}
+.bus-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;color:#fff}
+.bus-info{flex:1;min-width:0}
+.bus-info .bus-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bus-info .bus-sub{font-size:12px;color:var(--muted)}
+.eta-panel{position:absolute;bottom:260px;left:0;right:0;background:var(--card);border-top:1px solid var(--border);max-height:200px;overflow-y:auto;display:none;z-index:299;padding:12px}
+.eta-panel.open{display:block}
+.eta-panel h4{font-size:13px;font-weight:700;margin-bottom:8px}
+.eta-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+.eta-item:last-child{border-bottom:none}
+.empty-state{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px}
+
+/* ===== DRIVER CHECKIN ===== */
+#screen-driver-checkin{align-items:center;justify-content:flex-start;padding-top:0;overflow-y:auto}
+.driver-header{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;width:100%;flex-shrink:0}
+.driver-header .brand{font-weight:700;font-size:16px}
+.driver-header .right{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.checkin-body{display:flex;align-items:center;justify-content:center;flex:1;padding:20px;width:100%}
+.checkin-card{width:100%;max-width:420px}
+.checkin-icon{font-size:64px;text-align:center;margin-bottom:16px}
+.checkin-card h2{font-size:22px;font-weight:700;text-align:center;margin-bottom:24px}
+
+/* ===== DRIVER ACTIVE ===== */
+#screen-driver-active{position:relative;background:var(--bg)}
+.status-bar{height:64px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0}
+.status-bar .left .title{font-size:14px;font-weight:700}
+.status-bar .left .subtitle{font-size:12px;color:var(--muted)}
+.gps-dot{width:12px;height:12px;border-radius:50%;background:var(--muted);transition:background .3s}
+.gps-dot.active{background:var(--green);box-shadow:0 0 6px var(--green)}
+.gps-dot.error{background:var(--red)}
+.gps-indicator{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gps-indicator span{font-size:11px;color:var(--muted)}
+.driver-main{flex:1;overflow-y:auto;padding:16px}
+.incident-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.incident-btn{min-height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;cursor:pointer;transition:all .15s;padding:12px;font-size:12px;font-weight:600;color:var(--text);position:relative;overflow:hidden}
+.incident-btn:active{transform:scale(.95)}
+.incident-btn .inc-icon{font-size:32px}
+.incident-btn.reported::after{content:'✓ Reportado';position:absolute;inset:0;background:rgba(34,197,94,.9);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;border-radius:inherit}
+.incidents-log h4{font-size:14px;font-weight:700;margin-bottom:10px}
+.incident-log-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.incident-log-item:last-child{border-bottom:none}
+.driver-bottom{flex-shrink:0;padding:16px;background:var(--surface);border-top:1px solid var(--border)}
+
+/* ===== ADMIN SCREEN ===== */
+#screen-admin{flex-direction:row}
+.admin-sidebar{width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-header{padding:20px 16px;border-bottom:1px solid var(--border)}
+.sidebar-header h2{font-size:15px;font-weight:700}
+.sidebar-header p{font-size:12px;color:var(--muted);margin-top:2px}
+.sidebar-nav{flex:1;padding:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:var(--card);color:var(--text)}
+.nav-item.active{background:rgba(99,102,241,.15);color:var(--accent)}
+.sidebar-bottom{padding:12px 8px;border-top:1px solid var(--border)}
+.admin-main{flex:1;overflow-y:auto;padding:24px;background:var(--bg)}
+.admin-section{display:none}.admin-section.active{display:block}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.section-header h2{font-size:20px;font-weight:700}
+
+/* Stats cards */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat-card .stat-label{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px}
+.stat-card .stat-value{font-size:28px;font-weight:700;color:var(--text)}
+
+/* Collapsible form */
+.collapsible-form{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.collapsible-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.collapsible-header h3{font-size:14px;font-weight:700}
+.collapsible-body{display:none;padding:18px;border-top:1px solid var(--border)}
+.collapsible-body.open{display:block}
+
+/* Route cards */
+.route-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:20px}
+.route-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px}
+.route-card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.route-swatch{width:18px;height:18px;border-radius:4px;flex-shrink:0}
+.route-card-header h3{font-size:14px;font-weight:700;flex:1}
+.route-card-actions{display:flex;gap:8px;margin-top:10px}
+.paraderos-list{margin-top:10px;font-size:13px;display:none}
+.paraderos-list.open{display:block}
+.paradero-item{padding:4px 0;color:var(--muted);display:flex;align-items:center;gap:6px}
+.paradero-item::before{content:'📍';font-size:11px}
+
+/* Sub-tabs */
+.sub-tabs{display:flex;gap:4px;background:var(--surface);border-radius:8px;padding:3px;margin-bottom:20px;width:fit-content}
+.sub-tab{padding:7px 16px;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .2s}
+.sub-tab.active{background:var(--card);color:var(--text)}
+.sub-panel{display:none}.sub-panel.active{display:block}
+
+/* Journey detail */
+.journey-detail{background:var(--surface);border-radius:8px;padding:14px;margin-top:6px;display:none}
+.journey-detail.open{display:block}
+.timeline{position:relative;padding-left:20px;margin-top:8px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--border)}
+.timeline-item{position:relative;padding:4px 0 8px 12px;font-size:13px}
+.timeline-item::before{content:'';position:absolute;left:-8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+
+/* Config table inline edit */
+.config-edit-row input{background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:5px 8px;border-radius:6px;font-size:13px;width:140px}
+
+/* Mobile responsive */
+@media(max-width:640px){
+  .admin-sidebar{display:none}
+  .form-row{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+
+/* Misc */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-2{gap:8px}.gap-3{gap:12px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}
+.text-muted{color:var(--muted)}.text-sm{font-size:13px}.font-bold{font-weight:700}
+.w-full{width:100%}.text-center{text-align:center}
+hr.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+</style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ==================== AUTH ==================== -->
+<div id="screen-auth" class="screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <h1>🚌 UPN Rutas</h1>
+      <p>Universidad Privada del Norte — Trujillo</p>
+    </div>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="authTab('login')">Iniciar sesión</button>
+      <button class="tab-btn" onclick="authTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tab-login" class="tab-panel active">
+      <form id="form-login" onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label>Universidad (slug)</label>
+          <input type="text" id="l-slug" value="upn" required/>
+          <span class="field-error" id="l-slug-err"></span>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="l-correo" required/>
+          <span class="field-error" id="l-correo-err"></span>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="l-password" required/>
+          <span class="field-error" id="l-password-err"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="btn-login">Iniciar sesión</button>
+      </form>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="tab-register" class="tab-panel">
+      <form id="form-register" onsubmit="doRegister(event)">
+        <div class="form-group">
+          <label>Universidad (slug)</label>
+          <input type="text" id="r-slug" value="upn" required/>
+          <span class="field-error" id="r-slug-err"></span>
+        </div>
+        <div class="form-group">
+          <label>Tipo de cuenta</label>
+          <div class="rol-selector">
+            <div class="rol-option selected" data-rol="1" onclick="selectRol(1)">
+              <span class="rol-icon">🎓</span>Estudiante
+            </div>
+            <div class="rol-option" data-rol="2" onclick="selectRol(2)">
+              <span class="rol-icon">🚌</span>Conductor
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombres</label>
+            <input type="text" id="r-nombres" required/>
+            <span class="field-error" id="r-nombres-err"></span>
+          </div>
+          <div class="form-group">
+            <label>Apellidos</label>
+            <input type="text" id="r-apellidos" required/>
+            <span class="field-error" id="r-apellidos-err"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" id="r-correo" required/>
+          <span class="field-error" id="r-correo-err"></span>
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="r-password" required/>
+          <span class="field-error" id="r-password-err"></span>
+        </div>
+        <!-- Estudiante fields -->
+        <div id="r-student-fields">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Código UPN</label>
+              <input type="text" id="r-codigo"/>
+            </div>
+            <div class="form-group">
+              <label>Facultad</label>
+              <input type="text" id="r-facultad"/>
+            </div>
+          </div>
+        </div>
+        <!-- Conductor fields -->
+        <div id="r-driver-fields" style="display:none">
+          <div class="form-row">
+            <div class="form-group">
+              <label>N° Licencia</label>
+              <input type="text" id="r-licencia"/>
+            </div>
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input type="text" id="r-telefono"/>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="btn-register">Crear cuenta</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== STUDENT ==================== -->
+<div id="screen-student" class="screen">
+  <div class="student-header">
+    <span class="brand">🚌 UPN Rutas</span>
+    <div class="right">
+      <span id="student-username"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div id="student-map"></div>
+  <div id="eta-panel" class="eta-panel">
+    <div class="flex justify-between items-center mb-2">
+      <h4 id="eta-title">Tiempos estimados</h4>
+      <button class="btn btn-ghost btn-sm" onclick="closeEta()">✕</button>
+    </div>
+    <div id="eta-list"></div>
+  </div>
+  <div class="bottom-panel" id="bottom-panel">
+    <div class="panel-handle" onclick="togglePanel()">
+      <h3>Buses activos <span id="bus-count" class="badge badge-blue" style="margin-left:6px">0</span></h3>
+      <div class="right">
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();refreshStudentMap()" title="Actualizar">↻</button>
+        <span id="panel-chevron">▲</span>
+      </div>
+    </div>
+    <div class="panel-content" id="bus-list"></div>
+  </div>
+</div>
+
+<!-- ==================== DRIVER CHECKIN ==================== -->
+<div id="screen-driver-checkin" class="screen">
+  <div class="driver-header">
+    <span class="brand">🚌 UPN Rutas</span>
+    <div class="right">
+      <span id="driver-username"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Salir</button>
+    </div>
+  </div>
+  <div class="checkin-body">
+    <div class="card checkin-card">
+      <div class="checkin-icon">🚌</div>
+      <h2>Iniciar Servicio</h2>
+      <form id="form-checkin" onsubmit="doCheckin(event)">
+        <div class="form-group">
+          <label>Unidad</label>
+          <select id="ci-unidad" required>
+            <option value="">Cargando...</option>
+          </select>
+          <span class="field-error" id="ci-unidad-err"></span>
+        </div>
+        <div class="form-group">
+          <label>Ruta</label>
+          <select id="ci-ruta" required>
+            <option value="">Cargando...</option>
+          </select>
+          <span class="field-error" id="ci-ruta-err"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-full" id="btn-checkin">
+          Comenzar Jornada
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== DRIVER ACTIVE ==================== -->
+<div id="screen-driver-active" class="screen">
+  <div class="status-bar">
+    <div class="left">
+      <div class="title" id="da-title">Unidad · Ruta</div>
+      <div class="subtitle" id="da-subtitle">Jornada · —</div>
+    </div>
+    <div class="gps-indicator">
+      <div class="gps-dot" id="gps-dot"></div>
+      <span id="gps-label">GPS</span>
+    </div>
+  </div>
+  <div class="driver-main">
+    <div class="incident-grid">
+      <button class="incident-btn" onclick="reportIncident('trafico')">
+        <span class="inc-icon">🚦</span>Tráfico pesado
+      </button>
+      <button class="incident-btn" onclick="reportIncident('accidente')">
+        <span class="inc-icon">🚨</span>Accidente
+      </button>
+      <button class="incident-btn" onclick="reportIncident('falla_mecanica')">
+        <span class="inc-icon">🔧</span>Falla mecánica
+      </button>
+      <button class="incident-btn" onclick="reportIncident('unidad_llena')">
+        <span class="inc-icon">🚌</span>Unidad llena
+      </button>
+    </div>
+    <div class="incidents-log">
+      <h4>Últimas incidencias</h4>
+      <div id="da-incidents"></div>
+    </div>
+  </div>
+  <div class="driver-bottom">
+    <button class="btn btn-danger w-full" onclick="finalizarJornada()">🔴 Finalizar Jornada</button>
+  </div>
+</div>
+
+<!-- ==================== ADMIN ==================== -->
+<div id="screen-admin" class="screen">
+  <div class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>🚌 UPN Rutas</h2>
+      <p id="admin-username" class="text-muted text-sm">Admin</p>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="adminNav('dashboard')"><span>📊</span> Dashboard</div>
+      <div class="nav-item" onclick="adminNav('universidades')"><span>🏛️</span> Universidades</div>
+      <div class="nav-item" onclick="adminNav('usuarios')"><span>👥</span> Usuarios</div>
+      <div class="nav-item" onclick="adminNav('flota')"><span>🚌</span> Flota</div>
+      <div class="nav-item" onclick="adminNav('rutas')"><span>🗺️</span> Rutas</div>
+      <div class="nav-item" onclick="adminNav('jornadas')"><span>📅</span> Jornadas</div>
+      <div class="nav-item" onclick="adminNav('incidencias')"><span>⚠️</span> Incidencias</div>
+      <div class="nav-item" onclick="adminNav('configuracion')"><span>⚙️</span> Configuración</div>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="btn btn-ghost btn-sm w-full" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <div class="admin-main">
+    <!-- DASHBOARD -->
+    <div id="admin-dashboard" class="admin-section active">
+      <div class="section-header">
+        <h2>Dashboard</h2>
+        <button class="btn btn-ghost btn-sm" onclick="loadDashboard()">↻ Actualizar</button>
+      </div>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-label">Jornadas activas</div><div class="stat-value" id="s-jornadas">—</div></div>
+        <div class="stat-card"><div class="stat-label">Total flota</div><div class="stat-value" id="s-flota">—</div></div>
+        <div class="stat-card"><div class="stat-label">Usuarios</div><div class="stat-value" id="s-usuarios">—</div></div>
+        <div class="stat-card"><div class="stat-label">Rutas</div><div class="stat-value" id="s-rutas">—</div></div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border)"><strong>Mapa en vivo</strong></div>
+        <div id="admin-map" style="height:350px"></div>
+      </div>
+      <div class="card">
+        <strong>Incidencias recientes</strong>
+        <div id="dash-incidents" class="mt-3"></div>
+      </div>
+    </div>
+
+    <!-- UNIVERSIDADES -->
+    <div id="admin-universidades" class="admin-section">
+      <div class="section-header">
+        <h2>Universidades</h2>
+        <button class="btn btn-primary btn-sm" onclick="toggleCollapsible('form-univ')">+ Nueva</button>
+      </div>
+      <div class="collapsible-form" id="form-univ">
+        <div class="collapsible-header" onclick="toggleCollapsible('form-univ')">
+          <h3>Nueva Universidad</h3><span>▾</span>
+        </div>
+        <div class="collapsible-body" id="form-univ-body">
+          <form onsubmit="createUniversidad(event)">
+            <div class="form-group"><label>Nombre</label><input type="text" id="u-nombre" required/></div>
+            <div class="form-group"><label>Slug</label><input type="text" id="u-slug" required placeholder="ej: upn"/></div>
+            <div class="form-group"><label>Logo URL (opcional)</label><input type="text" id="u-logo"/></div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </form>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>ID</th><th>Nombre</th><th>Slug</th><th>Activa</th></tr></thead>
+          <tbody id="tb-universidades"><tr><td colspan="4" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div id="admin-usuarios" class="admin-section">
+      <div class="section-header">
+        <h2>Usuarios</h2>
+        <button class="btn btn-primary btn-sm" onclick="toggleCollapsible('form-usuario')">+ Nuevo</button>
+      </div>
+      <div class="flex gap-2 mb-3">
+        <select id="filter-rol" class="btn btn-ghost btn-sm" onchange="filterUsuarios()" style="padding:6px 10px">
+          <option value="">Todos los roles</option>
+          <option value="1">Estudiante</option>
+          <option value="2">Conductor</option>
+          <option value="3">Administrador</option>
+        </select>
+      </div>
+      <div class="collapsible-form" id="form-usuario">
+        <div class="collapsible-header" onclick="toggleCollapsible('form-usuario')">
+          <h3>Nuevo Usuario</h3><span>▾</span>
+        </div>
+        <div class="collapsible-body" id="form-usuario-body">
+          <form onsubmit="createUsuario(event)">
+            <div class="form-group">
+              <label>Tipo de cuenta</label>
+              <div class="rol-selector" style="grid-template-columns:1fr 1fr 1fr">
+                <div class="rol-option selected" data-rol="1" onclick="selectAdminRol(1)"><span class="rol-icon">🎓</span>Estudiante</div>
+                <div class="rol-option" data-rol="2" onclick="selectAdminRol(2)"><span class="rol-icon">🚌</span>Conductor</div>
+                <div class="rol-option" data-rol="3" onclick="selectAdminRol(3)"><span class="rol-icon">👤</span>Admin</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Nombres</label><input type="text" id="nu-nombres" required/></div>
+              <div class="form-group"><label>Apellidos</label><input type="text" id="nu-apellidos" required/></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Correo</label><input type="email" id="nu-correo" required/></div>
+              <div class="form-group"><label>Contraseña</label><input type="password" id="nu-password" required/></div>
+            </div>
+            <div id="nu-student-fields">
+              <div class="form-row">
+                <div class="form-group"><label>Código UPN</label><input type="text" id="nu-codigo"/></div>
+                <div class="form-group"><label>Facultad</label><input type="text" id="nu-facultad"/></div>
+              </div>
+            </div>
+            <div id="nu-driver-fields" style="display:none">
+              <div class="form-row">
+                <div class="form-group"><label>Licencia</label><input type="text" id="nu-licencia"/></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="nu-telefono"/></div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Crear usuario</button>
+          </form>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-usuarios"><tr><td colspan="5" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FLOTA -->
+    <div id="admin-flota" class="admin-section">
+      <div class="section-header">
+        <h2>Flota</h2>
+        <button class="btn btn-primary btn-sm" onclick="toggleCollapsible('form-flota')">+ Nueva unidad</button>
+      </div>
+      <div class="collapsible-form" id="form-flota">
+        <div class="collapsible-header" onclick="toggleCollapsible('form-flota')">
+          <h3>Nueva Unidad</h3><span>▾</span>
+        </div>
+        <div class="collapsible-body" id="form-flota-body">
+          <form onsubmit="createFlota(event)">
+            <div class="form-row">
+              <div class="form-group"><label>Número de bus</label><input type="text" id="f-numero" required/></div>
+              <div class="form-group"><label>Placa</label><input type="text" id="f-placa" required/></div>
+            </div>
+            <div class="form-group"><label>Capacidad (pasajeros)</label><input type="number" id="f-capacidad" min="1" required/></div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </form>
+        </div>
+      </div>
+      <div id="flota-edit-form" style="display:none" class="card mb-3">
+        <h3 class="font-bold mb-2">Editar Unidad</h3>
+        <form onsubmit="saveFlotaEdit(event)">
+          <div class="form-row">
+            <div class="form-group"><label>Número</label><input type="text" id="ef-numero" required/></div>
+            <div class="form-group"><label>Placa</label><input type="text" id="ef-placa" required/></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Capacidad</label><input type="number" id="ef-capacidad" min="1" required/></div>
+            <div class="form-group" style="justify-content:flex-end;padding-top:22px">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                <input type="checkbox" id="ef-activa"/> Activa
+              </label>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="cancelFlotaEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>#</th><th>Número</th><th>Placa</th><th>Capacidad</th><th>Activa</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-flota"><tr><td colspan="6" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RUTAS -->
+    <div id="admin-rutas" class="admin-section">
+      <div class="section-header"><h2>Rutas & Paraderos</h2></div>
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="rutasSubTab('rutas-list')">Rutas</button>
+        <button class="sub-tab" onclick="rutasSubTab('paraderos-list')">Paraderos</button>
+      </div>
+      <div id="rutas-list" class="sub-panel active">
+        <div class="flex justify-between mb-3">
+          <span></span>
+          <button class="btn btn-primary btn-sm" onclick="toggleCollapsible('form-ruta')">+ Nueva ruta</button>
+        </div>
+        <div class="collapsible-form" id="form-ruta">
+          <div class="collapsible-header" onclick="toggleCollapsible('form-ruta')"><h3>Nueva Ruta</h3><span>▾</span></div>
+          <div class="collapsible-body" id="form-ruta-body">
+            <form onsubmit="createRuta(event)">
+              <div class="form-row">
+                <div class="form-group"><label>Nombre</label><input type="text" id="rt-nombre" required/></div>
+                <div class="form-group"><label>Color</label><input type="color" id="rt-color" value="#6366f1" required/></div>
+              </div>
+              <div class="form-group"><label>Margen geofence (metros)</label><input type="number" id="rt-margen" value="200" min="0"/></div>
+              <button type="submit" class="btn btn-primary">Guardar</button>
+            </form>
+          </div>
+        </div>
+        <div class="route-cards" id="route-cards"></div>
+      </div>
+      <div id="paraderos-list" class="sub-panel">
+        <div class="flex justify-between mb-3">
+          <span></span>
+          <button class="btn btn-primary btn-sm" onclick="toggleCollapsible('form-paradero')">+ Nuevo paradero</button>
+        </div>
+        <div class="collapsible-form" id="form-paradero">
+          <div class="collapsible-header" onclick="toggleCollapsible('form-paradero')"><h3>Nuevo Paradero</h3><span>▾</span></div>
+          <div class="collapsible-body" id="form-paradero-body">
+            <form onsubmit="createParadero(event)">
+              <div class="form-group"><label>Nombre</label><input type="text" id="pd-nombre" required/></div>
+              <div class="form-group"><label>Descripción (opcional)</label><input type="text" id="pd-desc"/></div>
+              <div class="form-row">
+                <div class="form-group"><label>Latitud</label><input type="number" id="pd-lat" step="any" required/></div>
+                <div class="form-group"><label>Longitud</label><input type="number" id="pd-lng" step="any" required/></div>
+              </div>
+              <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                  <input type="checkbox" id="pd-terminal"/> Es terminal
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar paradero</button>
+            </form>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <h3 class="font-bold mb-2">Agregar paradero a ruta</h3>
+          <form onsubmit="addParaderoToRuta(event)" class="flex gap-2" style="flex-wrap:wrap">
+            <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0">
+              <label>Ruta</label>
+              <select id="apr-ruta" required><option value="">Seleccionar...</option></select>
+            </div>
+            <div class="form-group" style="flex:1;min-width:160px;margin-bottom:0">
+              <label>Paradero</label>
+              <select id="apr-paradero" required><option value="">Seleccionar...</option></select>
+            </div>
+            <div class="form-group" style="width:80px;margin-bottom:0">
+              <label>Orden</label>
+              <input type="number" id="apr-orden" min="1" value="1" required/>
+            </div>
+            <div style="padding-top:22px"><button type="submit" class="btn btn-primary btn-sm">Agregar</button></div>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Nombre</th><th>Lat</th><th>Lng</th><th>Terminal</th></tr></thead>
+            <tbody id="tb-paraderos"><tr><td colspan="4" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- JORNADAS -->
+    <div id="admin-jornadas" class="admin-section">
+      <div class="section-header">
+        <h2>Jornadas</h2>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px">
+          <input type="checkbox" id="filter-activas" onchange="loadJornadas()"/> Solo activas
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>ID</th><th>Conductor</th><th>Unidad</th><th>Ruta</th><th>Inicio</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-jornadas"><tr><td colspan="7" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- INCIDENCIAS -->
+    <div id="admin-incidencias" class="admin-section">
+      <div class="section-header">
+        <h2>Incidencias</h2>
+        <select id="filter-tipo" class="btn btn-ghost btn-sm" onchange="loadIncidencias()" style="padding:6px 10px">
+          <option value="">Todos los tipos</option>
+          <option value="trafico">Tráfico</option>
+          <option value="accidente">Accidente</option>
+          <option value="falla_mecanica">Falla mecánica</option>
+          <option value="unidad_llena">Unidad llena</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>ID</th><th>Tipo</th><th>Descripción</th><th>Fecha</th><th>Resuelta</th><th>Acciones</th></tr></thead>
+          <tbody id="tb-incidencias"><tr><td colspan="6" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONFIGURACION -->
+    <div id="admin-configuracion" class="admin-section">
+      <div class="section-header"><h2>Configuración</h2></div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Clave</th><th>Valor</th><th>Descripción</th><th></th></tr></thead>
+          <tbody id="tb-config"><tr><td colspan="4" class="text-center text-muted" style="padding:20px">Cargando...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================================================
+// CONSTANTS & STATE
+// ===================================================
+const ORIGIN = (window.location.protocol === 'file:' || window.location.origin === 'null')
+  ? 'http://localhost:8080' : window.location.origin;
+const BASE = ORIGIN + '/api/v1';
+
+const state = {
+  token: localStorage.getItem('upn_token') || '',
+  me: null,
+  registerRol: 1,
+  adminNewRol: 1,
+  studentMap: null,
+  adminMap: null,
+  studentMarkers: {},
+  adminMarkers: {},
+  studentPolylines: [],
+  adminPolylines: [],
+  activeJornadas: [],
+  selectedJornada: null,
+  studentRefreshTimer: null,
+  // Driver
+  jornada: null,
+  geoWatchId: null,
+  lastGeoSend: 0,
+  currentPos: null,
+  editingFlotaId: null,
+  allUsuarios: [],
+  allIncidencias: [],
+  configDescriptions: {
+    intervalo_telemetria_seg: 'Intervalo de envío GPS (segundos)',
+    limite_velocidad_kmh: 'Límite de velocidad para alertas',
+    radio_geofence_m: 'Radio del geofence de paradas (metros)'
+  }
+};
+
+// ===================================================
+// API HELPER
+// ===================================================
+async function api(method, path, body, raw = false) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (state.token) opts.headers['Authorization'] = 'Bearer ' + state.token;
+  if (body !== undefined && body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(BASE + path, opts);
+  if (raw) return res;
+  let data;
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('application/json')) {
+    data = await res.json();
+  } else {
+    data = await res.text();
+  }
+  if (!res.ok) {
+    const err = new Error(
+      (data && (data.error || data.message)) || (typeof data === 'string' ? data : 'Error desconocido')
+    );
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+// ===================================================
+// TOAST
+// ===================================================
+let toastTimer = {};
+function toast(msg, type = 'info', dur = 4000) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  const id = 'toast-' + Date.now();
+  t.className = `toast toast-${type}`;
+  t.id = id;
+  t.textContent = msg;
+  c.appendChild(t);
+  requestAnimationFrame(() => { requestAnimationFrame(() => { t.classList.add('show'); }); });
+  toastTimer[id] = setTimeout(() => {
+    t.classList.remove('show');
+    setTimeout(() => t.remove(), 350);
+  }, dur);
+}
+
+// ===================================================
+// NAVIGATE
+// ===================================================
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + screen);
+  if (el) el.classList.add('active');
+  // Init maps on first show
+  if (screen === 'student') {
+    setTimeout(initStudentMap, 100);
+    startStudentPoll();
+  } else {
+    stopStudentPoll();
+  }
+  if (screen === 'admin') {
+    setTimeout(initAdminMap, 200);
+  }
+}
+
+// ===================================================
+// BOOTSTRAP
+// ===================================================
+async function boot() {
+  const t = localStorage.getItem('upn_token');
+  if (t) {
+    state.token = t;
+    try {
+      const me = await api('GET', '/auth/me');
+      state.me = me;
+      routeByRole(me.rol_id);
+      return;
+    } catch (e) {
+      localStorage.removeItem('upn_token');
+      state.token = '';
+    }
+  }
+  navigate('auth');
+}
+
+function routeByRole(rol_id) {
+  if (rol_id === 1) {
+    document.getElementById('student-username').textContent = state.me.nombre || '';
+    navigate('student');
+  } else if (rol_id === 2) {
+    document.getElementById('driver-username').textContent = state.me.nombre || '';
+    initDriverCheckin();
+  } else if (rol_id === 3) {
+    const el = document.getElementById('admin-username');
+    if (el) el.textContent = state.me.nombre || 'Admin';
+    navigate('admin');
+    loadDashboard();
+  }
+}
+
+function logout() {
+  if (state.geoWatchId) navigator.geolocation.clearWatch(state.geoWatchId);
+  stopStudentPoll();
+  state.token = '';
+  state.me = null;
+  state.jornada = null;
+  localStorage.removeItem('upn_token');
+  navigate('auth');
+}
+
+// ===================================================
+// AUTH TAB
+// ===================================================
+function authTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+  });
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+}
+
+function selectRol(rol) {
+  state.registerRol = rol;
+  document.querySelectorAll('#tab-register .rol-option').forEach(o => {
+    o.classList.toggle('selected', parseInt(o.dataset.rol) === rol);
+  });
+  document.getElementById('r-student-fields').style.display = rol === 1 ? '' : 'none';
+  document.getElementById('r-driver-fields').style.display = rol === 2 ? '' : 'none';
+}
+
+function clearFormErrors(prefix) {
+  document.querySelectorAll(`[id^="${prefix}-"][id$="-err"]`).forEach(e => e.textContent = '');
+  document.querySelectorAll(`[id^="${prefix}-"]`).forEach(e => e.classList.remove('error'));
+}
+
+function parseGinErrors(errMsg) {
+  // Parse: "Key: 'Struct.Field' Error:Field validation for 'Field' failed on the 'rule' tag"
+  const results = {};
+  const rx = /Key:\s*'[^.]+\.(\w+)'\s*Error:[^']*'(\w+)'\s*failed/gi;
+  let m;
+  while ((m = rx.exec(errMsg)) !== null) {
+    const field = m[1].toLowerCase();
+    const rule = m[2];
+    results[field] = `El campo ${m[1]} es inválido (${rule})`;
+  }
+  return results;
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  clearFormErrors('l');
+  const btn = document.getElementById('btn-login');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const res = await api('POST', '/auth/login', {
+      universidad_slug: document.getElementById('l-slug').value.trim(),
+      correo: document.getElementById('l-correo').value.trim(),
+      password: document.getElementById('l-password').value
+    });
+    state.token = res.token || res.access_token || res.Token || '';
+    if (!state.token) throw new Error('No se recibió token');
+    localStorage.setItem('upn_token', state.token);
+    const me = await api('GET', '/auth/me');
+    state.me = me;
+    toast('Sesión iniciada', 'success');
+    routeByRole(me.rol_id);
+  } catch (err) {
+    const errs = parseGinErrors(err.message);
+    if (Object.keys(errs).length) {
+      Object.entries(errs).forEach(([k, v]) => {
+        const el = document.getElementById(`l-${k}-err`);
+        const inp = document.getElementById(`l-${k}`);
+        if (el) el.textContent = v;
+        if (inp) inp.classList.add('error');
+      });
+    } else {
+      toast(err.message || 'Error al iniciar sesión', 'error');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Iniciar sesión';
+  }
+}
+
+async function doRegister(e) {
+  e.preventDefault();
+  clearFormErrors('r');
+  const btn = document.getElementById('btn-register');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  const body = {
+    universidad_slug: document.getElementById('r-slug').value.trim(),
+    rol_id: state.registerRol,
+    nombres: document.getElementById('r-nombres').value.trim(),
+    apellidos: document.getElementById('r-apellidos').value.trim(),
+    correo: document.getElementById('r-correo').value.trim(),
+    password: document.getElementById('r-password').value
+  };
+  if (state.registerRol === 1) {
+    const c = document.getElementById('r-codigo').value.trim();
+    const f = document.getElementById('r-facultad').value.trim();
+    if (c) body.codigo_upn = c;
+    if (f) body.facultad = f;
+  } else {
+    const l = document.getElementById('r-licencia').value.trim();
+    const t = document.getElementById('r-telefono').value.trim();
+    if (l) body.licencia = l;
+    if (t) body.telefono = t;
+  }
+  try {
+    const res = await api('POST', '/auth/register', body);
+    state.token = res.token || res.access_token || res.Token || '';
+    if (!state.token) throw new Error('No se recibió token');
+    localStorage.setItem('upn_token', state.token);
+    const me = await api('GET', '/auth/me');
+    state.me = me;
+    toast('Cuenta creada', 'success');
+    routeByRole(me.rol_id);
+  } catch (err) {
+    const errs = parseGinErrors(err.message);
+    if (Object.keys(errs).length) {
+      Object.entries(errs).forEach(([k, v]) => {
+        const el = document.getElementById(`r-${k}-err`);
+        const inp = document.getElementById(`r-${k}`);
+        if (el) el.textContent = v;
+        if (inp) inp.classList.add('error');
+      });
+    } else {
+      toast(err.message || 'Error al registrarse', 'error');
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Crear cuenta';
+  }
+}
+
+// ===================================================
+// STUDENT MAP
+// ===================================================
+function initStudentMap() {
+  if (state.studentMap) { state.studentMap.invalidateSize(); return; }
+  const mapEl = document.getElementById('student-map');
+  if (!mapEl) return;
+  state.studentMap = L.map('student-map', { zoomControl: true }).setView([-8.0959, -79.0322], 14);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CartoDB', maxZoom: 19
+  }).addTo(state.studentMap);
+  refreshStudentMap();
+}
+
+function busIcon(color, number) {
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:36px;height:36px;background:${color || '#6366f1'};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.4);box-shadow:0 2px 8px rgba(0,0,0,.5)">${number || '?'}</div>`,
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -18]
+  });
+}
+
+let refreshingStudentMap = false;
+async function refreshStudentMap() {
+  if (refreshingStudentMap) return;
+  refreshingStudentMap = true;
+  try {
+    const jornadas = await api('GET', '/jornadas?activas=true');
+    const list = Array.isArray(jornadas) ? jornadas : (jornadas.data || jornadas.jornadas || []);
+    state.activeJornadas = list;
+    document.getElementById('bus-count').textContent = list.length;
+    // Clear old markers
+    Object.values(state.studentMarkers).forEach(m => m.remove());
+    state.studentMarkers = {};
+    state.studentPolylines.forEach(p => p.remove());
+    state.studentPolylines = [];
+    const busListEl = document.getElementById('bus-list');
+    if (!list.length) {
+      busListEl.innerHTML = '<div class="empty-state">No hay buses activos en este momento 🚌</div>';
+      return;
+    }
+    busListEl.innerHTML = '';
+    const colors = ['#6366f1','#22d3ee','#22c55e','#f59e0b','#ef4444','#a855f7'];
+    for (let i = 0; i < list.length; i++) {
+      const j = list[i];
+      const color = (j.ruta && j.ruta.color_hex) || colors[i % colors.length];
+      let lat, lng, speed, timeAgo;
+      try {
+        const telem = await api('GET', `/jornadas/${j.id}/telemetria/latest`);
+        lat = telem.lat || telem.latitud;
+        lng = telem.lng || telem.longitud;
+        speed = telem.velocidad || 0;
+        const td = telem.created_at || telem.timestamp;
+        if (td) {
+          const secs = Math.floor((Date.now() - new Date(td)) / 1000);
+          timeAgo = secs < 60 ? `${secs}s` : `${Math.floor(secs/60)}m`;
+        }
+        if (lat && lng && state.studentMap) {
+          const marker = L.marker([lat, lng], { icon: busIcon(color, j.unidad && j.unidad.numero) })
+            .addTo(state.studentMap);
+          const popupHtml = `
+            <div style="background:var(--card);color:var(--text);padding:8px;min-width:160px">
+              <strong>Bus ${(j.unidad && j.unidad.numero) || '—'}</strong><br/>
+              Ruta: ${(j.ruta && j.ruta.nombre) || '—'}<br/>
+              Velocidad: ${speed.toFixed ? speed.toFixed(1) : speed} km/h<br/>
+              Actualizado: ${timeAgo || '—'}
+            </div>`;
+          marker.bindPopup(popupHtml, { className: 'dark-popup' });
+          marker.on('click', () => selectBus(j));
+          state.studentMarkers[j.id] = marker;
+        }
+        // Draw route polyline if available
+        if (j.ruta && j.ruta.trazado && state.studentMap) {
+          try {
+            const coords = typeof j.ruta.trazado === 'string' ? JSON.parse(j.ruta.trazado) : j.ruta.trazado;
+            if (Array.isArray(coords) && coords.length > 1) {
+              const poly = L.polyline(coords, { color, weight: 3, opacity: 0.7 }).addTo(state.studentMap);
+              state.studentPolylines.push(poly);
+            }
+          } catch {}
+        }
+      } catch {}
+      // Bus list item
+      const item = document.createElement('div');
+      item.className = 'bus-list-item';
+      item.innerHTML = `
+        <div class="bus-dot" style="background:${color}">${(j.unidad && j.unidad.numero) || '?'}</div>
+        <div class="bus-info">
+          <div class="bus-name">${(j.ruta && j.ruta.nombre) || 'Sin ruta'}</div>
+          <div class="bus-sub">${speed ? speed.toFixed(1) + ' km/h' : 'Sin datos'} · ${timeAgo || '—'}</div>
+        </div>`;
+      item.addEventListener('click', () => selectBus(j));
+      busListEl.appendChild(item);
+    }
+  } catch (err) {
+    toast('Error cargando buses: ' + err.message, 'error');
+  } finally {
+    refreshingStudentMap = false;
+  }
+}
+
+function selectBus(jornada) {
+  state.selectedJornada = jornada;
+  const marker = state.studentMarkers[jornada.id];
+  if (marker && state.studentMap) {
+    state.studentMap.setView(marker.getLatLng(), 16);
+    marker.openPopup();
+  }
+  loadEta(jornada.id);
+}
+
+async function loadEta(jornada_id) {
+  const panel = document.getElementById('eta-panel');
+  const listEl = document.getElementById('eta-list');
+  document.getElementById('eta-title').textContent = 'Cargando ETAs...';
+  panel.classList.add('open');
+  try {
+    const data = await api('GET', `/jornadas/${jornada_id}/eta`);
+    const items = Array.isArray(data) ? data : (data.etas || data.data || []);
+    document.getElementById('eta-title').textContent = `Tiempos estimados (${items.length} paradas)`;
+    if (!items.length) { listEl.innerHTML = '<div class="text-muted text-sm">Sin datos de ETA</div>'; return; }
+    listEl.innerHTML = items.map(eta => `
+      <div class="eta-item">
+        <span>${eta.paradero || eta.nombre || eta.stop || '—'}</span>
+        <span class="badge badge-blue">${eta.minutos != null ? eta.minutos + ' min' : (eta.eta || '—')}</span>
+      </div>`).join('');
+  } catch {
+    listEl.innerHTML = '<div class="text-muted text-sm">ETA no disponible</div>';
+    document.getElementById('eta-title').textContent = 'Tiempos estimados';
+  }
+}
+
+function closeEta() {
+  document.getElementById('eta-panel').classList.remove('open');
+  state.selectedJornada = null;
+}
+
+let panelCollapsed = false;
+function togglePanel() {
+  panelCollapsed = !panelCollapsed;
+  document.getElementById('bottom-panel').classList.toggle('collapsed', panelCollapsed);
+  document.getElementById('panel-chevron').textContent = panelCollapsed ? '▼' : '▲';
+}
+
+function startStudentPoll() {
+  stopStudentPoll();
+  state.studentRefreshTimer = setInterval(refreshStudentMap, 10000);
+}
+function stopStudentPoll() {
+  if (state.studentRefreshTimer) clearInterval(state.studentRefreshTimer);
+  state.studentRefreshTimer = null;
+}
+
+// ===================================================
+// DRIVER CHECKIN
+// ===================================================
+async function initDriverCheckin() {
+  navigate('driver-checkin');
+  // Check for active jornada
+  try {
+    const j = await api('GET', '/jornadas/activa');
+    if (j && j.id) {
+      state.jornada = j;
+      startDriverActive();
+      return;
+    }
+  } catch {}
+  // Load flota and rutas
+  try {
+    const flota = await api('GET', '/flota');
+    const unidades = Array.isArray(flota) ? flota : (flota.data || flota.flota || []);
+    const sel = document.getElementById('ci-unidad');
+    sel.innerHTML = '<option value="">Seleccionar unidad...</option>' +
+      unidades.map(u => `<option value="${u.id}">Bus ${u.numero} - ${u.placa}</option>`).join('');
+  } catch (e) {
+    document.getElementById('ci-unidad').innerHTML = '<option value="">Error cargando flota</option>';
+  }
+  try {
+    const rutas = await api('GET', '/rutas');
+    const list = Array.isArray(rutas) ? rutas : (rutas.data || rutas.rutas || []);
+    const sel = document.getElementById('ci-ruta');
+    sel.innerHTML = '<option value="">Seleccionar ruta...</option>' +
+      list.map(r => `<option value="${r.id}">${r.nombre}</option>`).join('');
+  } catch (e) {
+    document.getElementById('ci-ruta').innerHTML = '<option value="">Error cargando rutas</option>';
+  }
+}
+
+async function doCheckin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn-checkin');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>';
+  try {
+    const j = await api('POST', '/jornadas', {
+      unidad_id: parseInt(document.getElementById('ci-unidad').value),
+      ruta_id: parseInt(document.getElementById('ci-ruta').value)
+    });
+    state.jornada = j.jornada || j;
+    toast('Jornada iniciada', 'success');
+    startDriverActive();
+  } catch (err) {
+    toast(err.message || 'Error al iniciar jornada', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Comenzar Jornada';
+  }
+}
+
+// ===================================================
+// DRIVER ACTIVE
+// ===================================================
+function startDriverActive() {
+  navigate('driver-active');
+  const j = state.jornada;
+  if (!j) return;
+  document.getElementById('da-title').textContent =
+    `Unidad #${(j.unidad && j.unidad.numero) || (j.unidad_id || '?')} · ${(j.ruta && j.ruta.nombre) || ''}`;
+  document.getElementById('da-subtitle').textContent = `Jornada #${j.id}`;
+  loadDriverIncidents();
+  startElapsedTimer(j.inicio || j.created_at);
+  startGPS();
+}
+
+let elapsedTimer = null;
+function startElapsedTimer(startTime) {
+  if (elapsedTimer) clearInterval(elapsedTimer);
+  const start = startTime ? new Date(startTime) : new Date();
+  function update() {
+    const diff = Math.floor((Date.now() - start) / 1000);
+    const h = Math.floor(diff / 3600);
+    const m = Math.floor((diff % 3600) / 60);
+    const s = diff % 60;
+    const j = state.jornada;
+    document.getElementById('da-subtitle').textContent =
+      `Jornada #${j ? j.id : '?'} · ${h ? h + 'h ' : ''}${m}m ${s}s`;
+  }
+  update();
+  elapsedTimer = setInterval(update, 1000);
+}
+
+function startGPS() {
+  if (!navigator.geolocation) {
+    toast('GPS no disponible', 'error');
+    return;
+  }
+  const dot = document.getElementById('gps-dot');
+  const lbl = document.getElementById('gps-label');
+  dot.className = 'gps-dot';
+  lbl.textContent = 'GPS...';
+  state.geoWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      state.currentPos = pos;
+      dot.className = 'gps-dot active';
+      lbl.textContent = 'GPS OK';
+      const now = Date.now();
+      if (now - state.lastGeoSend >= 5000) {
+        state.lastGeoSend = now;
+        sendTelemetry(pos);
+      }
+    },
+    err => {
+      dot.className = 'gps-dot error';
+      lbl.textContent = 'Sin GPS';
+    },
+    { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+  );
+}
+
+async function sendTelemetry(pos) {
+  if (!state.jornada) return;
+  try {
+    await api('POST', `/jornadas/${state.jornada.id}/telemetria`, {
+      lat: pos.coords.latitude,
+      lng: pos.coords.longitude,
+      velocidad: pos.coords.speed != null ? pos.coords.speed * 3.6 : 0,
+      precision: pos.coords.accuracy || 0
+    });
+  } catch {}
+}
+
+const TIPO_ID = { trafico: 1, accidente: 2, falla_mecanica: 3, unidad_llena: 4 };
+
+async function reportIncident(tipo) {
+  if (!state.jornada) return;
+  const btn = event.currentTarget;
+  let lat = 0, lng = 0;
+  if (state.currentPos) {
+    lat = state.currentPos.coords.latitude;
+    lng = state.currentPos.coords.longitude;
+  }
+  try {
+    await api('POST', '/incidencias', {
+      jornada_id: state.jornada.id,
+      tipo_id: TIPO_ID[tipo] || 1,
+      lat,
+      lng
+    });
+    btn.classList.add('reported');
+    setTimeout(() => btn.classList.remove('reported'), 2000);
+    loadDriverIncidents();
+    toast('Incidencia reportada', 'success');
+  } catch (err) {
+    toast(err.message || 'Error al reportar', 'error');
+  }
+}
+
+async function loadDriverIncidents() {
+  if (!state.jornada) return;
+  const el = document.getElementById('da-incidents');
+  try {
+    const data = await api('GET', `/jornadas/${state.jornada.id}/incidencias`);
+    const list = Array.isArray(data) ? data : (data.data || data.incidencias || []);
+    const last5 = list.slice(0, 5);
+    if (!last5.length) { el.innerHTML = '<div class="text-muted text-sm">Sin incidencias registradas</div>'; return; }
+    const tipoLabel = { 1: '🚦 Tráfico', 2: '🚨 Accidente', 3: '🔧 Falla', 4: '🚌 Llena' };
+    el.innerHTML = last5.map(inc => {
+      const dt = inc.registrado_en ? new Date(inc.registrado_en).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }) : '';
+      return `<div class="incident-log-item">
+        <span>${tipoLabel[inc.tipo_id] || inc.tipo_nombre || inc.tipo_id}</span>
+        <span class="text-muted text-sm">${dt}</span>
+      </div>`;
+    }).join('');
+  } catch {}
+}
+
+async function finalizarJornada() {
+  if (!state.jornada) return;
+  if (!confirm('¿Finalizar la jornada actual?')) return;
+  try {
+    await api('PUT', `/jornadas/${state.jornada.id}/fin`);
+    if (state.geoWatchId) { navigator.geolocation.clearWatch(state.geoWatchId); state.geoWatchId = null; }
+    if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+    state.jornada = null;
+    toast('Jornada finalizada', 'success');
+    initDriverCheckin();
+  } catch (err) {
+    toast(err.message || 'Error al finalizar', 'error');
+  }
+}
+
+// ===================================================
+// ADMIN
+// ===================================================
+let currentAdminSection = 'dashboard';
+function adminNav(section) {
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.textContent.trim().toLowerCase().includes(section) ||
+      (section === 'dashboard' && n.textContent.includes('Dashboard')));
+  });
+  // Fix nav highlight properly
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sectionMap = {
+    dashboard: 'Dashboard', universidades: 'Universidades', usuarios: 'Usuarios',
+    flota: 'Flota', rutas: 'Rutas', jornadas: 'Jornadas',
+    incidencias: 'Incidencias', configuracion: 'Configuración'
+  };
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().includes(sectionMap[section])) n.classList.add('active');
+  });
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('admin-' + section);
+  if (el) el.classList.add('active');
+  currentAdminSection = section;
+  const loaders = {
+    dashboard: loadDashboard,
+    universidades: loadUniversidades,
+    usuarios: loadUsuarios,
+    flota: loadFlota,
+    rutas: loadRutas,
+    jornadas: loadJornadas,
+    incidencias: loadIncidencias,
+    configuracion: loadConfig
+  };
+  if (loaders[section]) loaders[section]();
+}
+
+function toggleCollapsible(id) {
+  const body = document.getElementById(id + '-body');
+  if (body) body.classList.toggle('open');
+}
+
+// ===== DASHBOARD =====
+async function loadDashboard() {
+  try {
+    const [jornadas, flota, usuarios, rutas] = await Promise.allSettled([
+      api('GET', '/jornadas?activas=true'),
+      api('GET', '/flota'),
+      api('GET', '/usuarios'),
+      api('GET', '/rutas')
+    ]);
+    const count = (res) => {
+      if (res.status !== 'fulfilled') return '—';
+      const v = res.value;
+      if (Array.isArray(v)) return v.length;
+      return v.total || v.count || (v.data && v.data.length) || Object.keys(v).length || '—';
+    };
+    document.getElementById('s-jornadas').textContent = count(jornadas);
+    document.getElementById('s-flota').textContent = count(flota);
+    document.getElementById('s-usuarios').textContent = count(usuarios);
+    document.getElementById('s-rutas').textContent = count(rutas);
+  } catch {}
+  // Load dashboard incidents
+  try {
+    const data = await api('GET', '/incidencias');
+    const list = Array.isArray(data) ? data : (data.data || data.incidencias || []);
+    const el = document.getElementById('dash-incidents');
+    if (!list.length) { el.innerHTML = '<div class="empty-state">Sin incidencias recientes</div>'; return; }
+    const tipoColor = { 1: 'amber', 2: 'red', 3: 'blue', 4: 'purple' };
+    el.innerHTML = list.slice(0, 10).map(inc => `
+      <div class="flex items-center gap-2" style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <span class="badge badge-${tipoColor[inc.tipo_id] || 'muted'}">${inc.tipo_nombre || inc.tipo_id}</span>
+        <span class="text-muted text-sm" style="margin-left:auto">${inc.registrado_en ? new Date(inc.registrado_en).toLocaleString('es-PE') : ''}</span>
+      </div>`).join('');
+  } catch {
+    document.getElementById('dash-incidents').innerHTML = '<div class="text-muted text-sm">No disponible</div>';
+  }
+  // Admin map
+  refreshAdminMap();
+}
+
+function initAdminMap() {
+  if (state.adminMap) { state.adminMap.invalidateSize(); return; }
+  const el = document.getElementById('admin-map');
+  if (!el) return;
+  state.adminMap = L.map('admin-map').setView([-8.0959, -79.0322], 13);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CartoDB', maxZoom: 19
+  }).addTo(state.adminMap);
+  refreshAdminMap();
+}
+
+async function refreshAdminMap() {
+  if (!state.adminMap) return;
+  try {
+    const jornadas = await api('GET', '/jornadas?activas=true');
+    const list = Array.isArray(jornadas) ? jornadas : (jornadas.data || jornadas.jornadas || []);
+    Object.values(state.adminMarkers).forEach(m => m.remove());
+    state.adminMarkers = {};
+    state.adminPolylines.forEach(p => p.remove());
+    state.adminPolylines = [];
+    const colors = ['#6366f1','#22d3ee','#22c55e','#f59e0b','#ef4444','#a855f7'];
+    for (let i = 0; i < list.length; i++) {
+      const j = list[i];
+      const color = (j.ruta && j.ruta.color_hex) || colors[i % colors.length];
+      try {
+        const telem = await api('GET', `/jornadas/${j.id}/telemetria/latest`);
+        const lat = telem.lat || telem.latitud;
+        const lng = telem.lng || telem.longitud;
+        if (lat && lng) {
+          const marker = L.marker([lat, lng], { icon: busIcon(color, j.unidad && j.unidad.numero) }).addTo(state.adminMap);
+          marker.bindPopup(`<strong>Bus ${(j.unidad && j.unidad.numero) || '?'}</strong><br/>Ruta: ${(j.ruta && j.ruta.nombre) || '—'}`);
+          state.adminMarkers[j.id] = marker;
+        }
+      } catch {}
+    }
+  } catch {}
+}
+
+// ===== UNIVERSIDADES =====
+async function loadUniversidades() {
+  const tb = document.getElementById('tb-universidades');
+  tb.innerHTML = '<tr><td colspan="4" class="text-center"><span class="spinner"></span></td></tr>';
+  try {
+    const data = await api('GET', '/universidades');
+    const list = Array.isArray(data) ? data : (data.data || data.universidades || []);
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Sin universidades registradas</td></tr>';
+      return;
+    }
+    tb.innerHTML = list.map(u => `
+      <tr>
+        <td><code style="font-size:12px;color:var(--muted)">${String(u.id).substring(0,8)}...</code></td>
+        <td>${u.nombre}</td>
+        <td>${u.slug}</td>
+        <td><span class="badge ${u.activa !== false ? 'badge-green' : 'badge-red'}">${u.activa !== false ? 'Activa' : 'Inactiva'}</span></td>
+      </tr>`).join('');
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+async function createUniversidad(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await api('POST', '/universidades', {
+      nombre: document.getElementById('u-nombre').value.trim(),
+      slug: document.getElementById('u-slug').value.trim(),
+      logo_url: document.getElementById('u-logo').value.trim() || undefined
+    });
+    toast('Universidad creada', 'success');
+    e.target.reset();
+    toggleCollapsible('form-univ');
+    loadUniversidades();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== USUARIOS =====
+function selectAdminRol(rol) {
+  state.adminNewRol = rol;
+  document.querySelectorAll('#form-usuario-body .rol-option').forEach(o => {
+    o.classList.toggle('selected', parseInt(o.dataset.rol) === rol);
+  });
+  document.getElementById('nu-student-fields').style.display = rol === 1 ? '' : 'none';
+  document.getElementById('nu-driver-fields').style.display = rol === 2 ? '' : 'none';
+}
+
+async function loadUsuarios() {
+  const tb = document.getElementById('tb-usuarios');
+  tb.innerHTML = '<tr><td colspan="5" class="text-center"><span class="spinner"></span></td></tr>';
+  try {
+    const data = await api('GET', '/usuarios');
+    state.allUsuarios = Array.isArray(data) ? data : (data.data || data.usuarios || []);
+    filterUsuarios();
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="5" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function filterUsuarios() {
+  const tb = document.getElementById('tb-usuarios');
+  const rol = document.getElementById('filter-rol').value;
+  const list = rol ? state.allUsuarios.filter(u => String(u.rol_id) === rol) : state.allUsuarios;
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted" style="padding:20px">Sin usuarios</td></tr>';
+    return;
+  }
+  const rolLabel = { 1: 'Estudiante', 2: 'Conductor', 3: 'Admin' };
+  const rolBadge = { 1: 'badge-blue', 2: 'badge-amber', 3: 'badge-purple' };
+  tb.innerHTML = list.map(u => `
+    <tr>
+      <td>${u.nombres || ''} ${u.apellidos || ''}</td>
+      <td>${u.correo || ''}</td>
+      <td><span class="badge ${rolBadge[u.rol_id] || 'badge-muted'}">${rolLabel[u.rol_id] || u.rol_id}</span></td>
+      <td><span class="badge ${u.activo !== false ? 'badge-green' : 'badge-red'}">${u.activo !== false ? 'Activo' : 'Inactivo'}</span></td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="desactivarUsuario('${u.id}', this)">Desactivar</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function desactivarUsuario(id, btn) {
+  if (!confirm('¿Desactivar este usuario?')) return;
+  btn.disabled = true;
+  try {
+    await api('DELETE', `/usuarios/${id}`);
+    toast('Usuario desactivado', 'success');
+    loadUsuarios();
+  } catch (err) {
+    toast(err.message, 'error');
+    btn.disabled = false;
+  }
+}
+
+async function createUsuario(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  const body = {
+    rol_id: state.adminNewRol,
+    nombres: document.getElementById('nu-nombres').value.trim(),
+    apellidos: document.getElementById('nu-apellidos').value.trim(),
+    correo: document.getElementById('nu-correo').value.trim(),
+    password: document.getElementById('nu-password').value
+  };
+  if (state.adminNewRol === 1) {
+    const c = document.getElementById('nu-codigo').value.trim();
+    const f = document.getElementById('nu-facultad').value.trim();
+    if (c) body.codigo_upn = c;
+    if (f) body.facultad = f;
+  } else if (state.adminNewRol === 2) {
+    const l = document.getElementById('nu-licencia').value.trim();
+    const t = document.getElementById('nu-telefono').value.trim();
+    if (l) body.licencia = l;
+    if (t) body.telefono = t;
+  }
+  try {
+    await api('POST', '/usuarios', body);
+    toast('Usuario creado', 'success');
+    e.target.reset();
+    toggleCollapsible('form-usuario');
+    loadUsuarios();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== FLOTA =====
+async function loadFlota() {
+  const tb = document.getElementById('tb-flota');
+  tb.innerHTML = '<tr><td colspan="6" class="text-center"><span class="spinner"></span></td></tr>';
+  try {
+    const data = await api('GET', '/flota');
+    const list = Array.isArray(data) ? data : (data.data || data.flota || []);
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:20px">Sin unidades registradas</td></tr>';
+      return;
+    }
+    tb.innerHTML = list.map((u, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${u.numero}</td>
+        <td>${u.placa}</td>
+        <td>${u.capacidad}</td>
+        <td><span class="badge ${u.activa !== false ? 'badge-green' : 'badge-red'}">${u.activa !== false ? 'Activa' : 'Inactiva'}</span></td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="editFlota(${JSON.stringify(u).replace(/"/g,'&quot;')})">Editar</button>
+        </td>
+      </tr>`).join('');
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function editFlota(u) {
+  state.editingFlotaId = u.id;
+  document.getElementById('ef-numero').value = u.numero;
+  document.getElementById('ef-placa').value = u.placa;
+  document.getElementById('ef-capacidad').value = u.capacidad;
+  document.getElementById('ef-activa').checked = u.activa !== false;
+  document.getElementById('flota-edit-form').style.display = '';
+  document.getElementById('flota-edit-form').scrollIntoView({ behavior: 'smooth' });
+}
+
+function cancelFlotaEdit() {
+  state.editingFlotaId = null;
+  document.getElementById('flota-edit-form').style.display = 'none';
+}
+
+async function saveFlotaEdit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await api('PUT', `/flota/${state.editingFlotaId}`, {
+      numero: document.getElementById('ef-numero').value.trim(),
+      placa: document.getElementById('ef-placa').value.trim(),
+      capacidad: parseInt(document.getElementById('ef-capacidad').value),
+      activa: document.getElementById('ef-activa').checked
+    });
+    toast('Unidad actualizada', 'success');
+    cancelFlotaEdit();
+    loadFlota();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function createFlota(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await api('POST', '/flota', {
+      numero: document.getElementById('f-numero').value.trim(),
+      placa: document.getElementById('f-placa').value.trim(),
+      capacidad: parseInt(document.getElementById('f-capacidad').value)
+    });
+    toast('Unidad creada', 'success');
+    e.target.reset();
+    toggleCollapsible('form-flota');
+    loadFlota();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== RUTAS =====
+let allParaderos = [];
+async function loadRutas() {
+  await Promise.all([loadRutaCards(), loadParaderos()]);
+  // Populate selects in "agregar paradero a ruta"
+  try {
+    const data = await api('GET', '/rutas');
+    const list = Array.isArray(data) ? data : (data.data || data.rutas || []);
+    document.getElementById('apr-ruta').innerHTML = '<option value="">Seleccionar...</option>' +
+      list.map(r => `<option value="${r.id}">${r.nombre}</option>`).join('');
+  } catch {}
+  document.getElementById('apr-paradero').innerHTML = '<option value="">Seleccionar...</option>' +
+    allParaderos.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+}
+
+async function loadRutaCards() {
+  const el = document.getElementById('route-cards');
+  el.innerHTML = '<div class="text-muted text-sm">Cargando...</div>';
+  try {
+    const data = await api('GET', '/rutas');
+    const list = Array.isArray(data) ? data : (data.data || data.rutas || []);
+    if (!list.length) {
+      el.innerHTML = '<div class="empty-state">Sin rutas registradas</div>';
+      return;
+    }
+    el.innerHTML = list.map(r => `
+      <div class="route-card">
+        <div class="route-card-header">
+          <div class="route-swatch" style="background:${r.color_hex || '#6366f1'}"></div>
+          <h3>${r.nombre}</h3>
+          <span class="badge ${r.activa !== false ? 'badge-green' : 'badge-red'}">${r.activa !== false ? 'Activa' : 'Inactiva'}</span>
+        </div>
+        <div class="text-muted text-sm">${r.paraderos_count || (r.paraderos && r.paraderos.length) || 0} paradas</div>
+        <div class="route-card-actions">
+          <button class="btn btn-ghost btn-sm" onclick="toggleParaderosList('pd-ruta-${r.id}', ${r.id})">Ver paraderos</button>
+        </div>
+        <div class="paraderos-list" id="pd-ruta-${r.id}"></div>
+      </div>`).join('');
+  } catch (err) {
+    el.innerHTML = `<div class="empty-state">Error: ${err.message}</div>`;
+  }
+}
+
+async function toggleParaderosList(elId, rutaId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.classList.toggle('open');
+  if (!el.classList.contains('open')) return;
+  el.innerHTML = '<div class="text-muted text-sm">Cargando...</div>';
+  try {
+    const data = await api('GET', `/rutas/${rutaId}/paraderos`);
+    const list = Array.isArray(data) ? data : (data.data || data.paraderos || []);
+    if (!list.length) { el.innerHTML = '<div class="text-muted text-sm">Sin paraderos asignados</div>'; return; }
+    el.innerHTML = list.map(p => `<div class="paradero-item">${p.nombre || p.paradero && p.paradero.nombre || '—'}</div>`).join('');
+  } catch {
+    el.innerHTML = '<div class="text-muted text-sm">Error cargando paraderos</div>';
+  }
+}
+
+async function loadParaderos() {
+  const tb = document.getElementById('tb-paraderos');
+  tb.innerHTML = '<tr><td colspan="4" class="text-center"><span class="spinner"></span></td></tr>';
+  try {
+    const data = await api('GET', '/paraderos');
+    allParaderos = Array.isArray(data) ? data : (data.data || data.paraderos || []);
+    if (!allParaderos.length) {
+      tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Sin paraderos</td></tr>';
+      return;
+    }
+    tb.innerHTML = allParaderos.map(p => `
+      <tr>
+        <td>${p.nombre}</td>
+        <td>${p.lat || p.latitud || '—'}</td>
+        <td>${p.lng || p.longitud || '—'}</td>
+        <td>${p.es_terminal ? '<span class="badge badge-amber">Terminal</span>' : '—'}</td>
+      </tr>`).join('');
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function rutasSubTab(tab) {
+  document.querySelectorAll('.sub-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'rutas-list') || (i === 1 && tab === 'paraderos-list'));
+  });
+  document.getElementById('rutas-list').classList.toggle('active', tab === 'rutas-list');
+  document.getElementById('paraderos-list').classList.toggle('active', tab === 'paraderos-list');
+}
+
+async function createRuta(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await api('POST', '/rutas', {
+      nombre: document.getElementById('rt-nombre').value.trim(),
+      color_hex: document.getElementById('rt-color').value,
+      margen_m: parseInt(document.getElementById('rt-margen').value) || 200
+    });
+    toast('Ruta creada', 'success');
+    e.target.reset();
+    document.getElementById('rt-color').value = '#6366f1';
+    toggleCollapsible('form-ruta');
+    loadRutaCards();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function createParadero(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try {
+    await api('POST', '/paraderos', {
+      nombre: document.getElementById('pd-nombre').value.trim(),
+      descripcion: document.getElementById('pd-desc').value.trim() || undefined,
+      lat: parseFloat(document.getElementById('pd-lat').value),
+      lng: parseFloat(document.getElementById('pd-lng').value),
+      es_terminal: document.getElementById('pd-terminal').checked
+    });
+    toast('Paradero creado', 'success');
+    e.target.reset();
+    toggleCollapsible('form-paradero');
+    loadParaderos();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function addParaderoToRuta(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  const rutaId = document.getElementById('apr-ruta').value;
+  try {
+    await api('POST', `/rutas/${rutaId}/paraderos`, {
+      paradero_id: parseInt(document.getElementById('apr-paradero').value),
+      orden: parseInt(document.getElementById('apr-orden').value)
+    });
+    toast('Paradero agregado a la ruta', 'success');
+    e.target.reset();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== JORNADAS =====
+async function loadJornadas() {
+  const tb = document.getElementById('tb-jornadas');
+  tb.innerHTML = '<tr><td colspan="7" class="text-center"><span class="spinner"></span></td></tr>';
+  const onlyActive = document.getElementById('filter-activas').checked;
+  try {
+    const url = onlyActive ? '/jornadas?activas=true' : '/jornadas';
+    const data = await api('GET', url);
+    const list = Array.isArray(data) ? data : (data.data || data.jornadas || []);
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="7" class="text-center text-muted" style="padding:20px">Sin jornadas</td></tr>';
+      return;
+    }
+    tb.innerHTML = list.map(j => {
+      const activa = j.activa !== false && !j.fin;
+      const inicio = j.inicio || j.created_at;
+      const dt = inicio ? new Date(inicio).toLocaleString('es-PE') : '—';
+      const conductor = j.conductor ? `${j.conductor.nombres || ''} ${j.conductor.apellidos || ''}`.trim() : (j.conductor_id || '—');
+      const unidad = j.unidad ? `Bus ${j.unidad.numero}` : (j.unidad_id || '—');
+      const ruta = j.ruta ? j.ruta.nombre : (j.ruta_id || '—');
+      return `
+        <tr onclick="toggleJornadaDetail('jd-${j.id}', ${j.id})" style="cursor:pointer">
+          <td><code style="font-size:12px">${String(j.id).substring(0,8)}</code></td>
+          <td>${conductor}</td>
+          <td>${unidad}</td>
+          <td>${ruta}</td>
+          <td>${dt}</td>
+          <td><span class="badge ${activa ? 'badge-green' : 'badge-muted'}">${activa ? 'Activa' : 'Inactiva'}</span></td>
+          <td>${activa ? `<button class="btn btn-danger btn-sm" onclick="event.stopPropagation();finalizarJornadaAdmin('${j.id}', this)">Finalizar</button>` : ''}</td>
+        </tr>
+        <tr id="jd-${j.id}" style="display:none">
+          <td colspan="7" style="padding:0">
+            <div class="journey-detail open" id="jd-content-${j.id}">
+              <div class="text-muted text-sm">Cargando detalle...</div>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+async function toggleJornadaDetail(trId, jornadaId) {
+  const tr = document.getElementById(trId);
+  if (!tr) return;
+  const showing = tr.style.display !== 'none';
+  tr.style.display = showing ? 'none' : '';
+  if (!showing) {
+    const content = document.getElementById('jd-content-' + jornadaId);
+    content.innerHTML = '<div class="text-muted text-sm">Cargando...</div>';
+    try {
+      const [audit, incs] = await Promise.allSettled([
+        api('GET', `/jornadas/${jornadaId}/auditoria`),
+        api('GET', `/jornadas/${jornadaId}/incidencias`)
+      ]);
+      let html = '';
+      if (audit.status === 'fulfilled') {
+        const events = Array.isArray(audit.value) ? audit.value : (audit.value.data || audit.value.eventos || []);
+        if (events.length) {
+          html += '<strong class="text-sm">Auditoría</strong><div class="timeline">' +
+            events.map(ev => `<div class="timeline-item">${ev.accion || ev.tipo || ev.event || JSON.stringify(ev)} <span class="text-muted">${ev.created_at ? new Date(ev.created_at).toLocaleTimeString('es-PE') : ''}</span></div>`).join('') +
+            '</div>';
+        }
+      }
+      if (incs.status === 'fulfilled') {
+        const list = Array.isArray(incs.value) ? incs.value : (incs.value.data || incs.value.incidencias || []);
+        if (list.length) {
+          const tipoColor = { trafico: 'amber', accidente: 'red', falla_mecanica: 'blue', unidad_llena: 'purple' };
+          html += '<strong class="text-sm" style="margin-top:12px;display:block">Incidencias</strong>' +
+            list.map(i => `<div style="padding:4px 0;font-size:13px"><span class="badge badge-${tipoColor[i.tipo] || 'muted'}">${i.tipo}</span> ${i.descripcion || ''} <span class="text-muted">${i.created_at ? new Date(i.created_at).toLocaleString('es-PE') : ''}</span></div>`).join('');
+        }
+      }
+      content.innerHTML = html || '<div class="text-muted text-sm">Sin detalles disponibles</div>';
+    } catch {
+      content.innerHTML = '<div class="text-muted text-sm">Error cargando detalle</div>';
+    }
+  }
+}
+
+async function finalizarJornadaAdmin(id, btn) {
+  if (!confirm('¿Finalizar esta jornada?')) return;
+  btn.disabled = true;
+  try {
+    await api('PUT', `/jornadas/${id}/fin`);
+    toast('Jornada finalizada', 'success');
+    loadJornadas();
+  } catch (err) {
+    toast(err.message, 'error');
+    btn.disabled = false;
+  }
+}
+
+// ===== INCIDENCIAS =====
+async function loadIncidencias() {
+  const tb = document.getElementById('tb-incidencias');
+  tb.innerHTML = '<tr><td colspan="6" class="text-center"><span class="spinner"></span></td></tr>';
+  const tipo = document.getElementById('filter-tipo').value;
+  try {
+    let url = '/incidencias';
+    if (tipo) url += '?tipo=' + tipo;
+    const data = await api('GET', url);
+    state.allIncidencias = Array.isArray(data) ? data : (data.data || data.incidencias || []);
+    renderIncidencias();
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="6" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function renderIncidencias() {
+  const tb = document.getElementById('tb-incidencias');
+  const list = state.allIncidencias;
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="6" class="text-center text-muted" style="padding:20px">Sin incidencias</td></tr>';
+    return;
+  }
+  const tipoColor = { trafico: 'amber', accidente: 'red', falla_mecanica: 'blue', unidad_llena: 'purple' };
+  const tipoLabel = { trafico: 'Tráfico', accidente: 'Accidente', falla_mecanica: 'Falla mecánica', unidad_llena: 'Unidad llena' };
+  tb.innerHTML = list.map(inc => `
+    <tr>
+      <td><code style="font-size:12px">${String(inc.id).substring(0,8)}</code></td>
+      <td><span class="badge badge-${tipoColor[inc.tipo] || 'muted'}">${tipoLabel[inc.tipo] || inc.tipo}</span></td>
+      <td>${inc.descripcion || '—'}</td>
+      <td>${inc.created_at ? new Date(inc.created_at).toLocaleString('es-PE') : '—'}</td>
+      <td><span class="badge ${inc.resuelta ? 'badge-green' : 'badge-red'}">${inc.resuelta ? 'Sí' : 'No'}</span></td>
+      <td>${!inc.resuelta ? `<button class="btn btn-green btn-sm" onclick="resolverIncidencia('${inc.id}', this)">Resolver</button>` : ''}</td>
+    </tr>`).join('');
+}
+
+async function resolverIncidencia(id, btn) {
+  btn.disabled = true;
+  try {
+    await api('PUT', `/incidencias/${id}/resolver`);
+    toast('Incidencia resuelta', 'success');
+    loadIncidencias();
+  } catch (err) {
+    toast(err.message, 'error');
+    btn.disabled = false;
+  }
+}
+
+// ===== CONFIGURACION =====
+async function loadConfig() {
+  const tb = document.getElementById('tb-config');
+  tb.innerHTML = '<tr><td colspan="4" class="text-center"><span class="spinner"></span></td></tr>';
+  try {
+    const data = await api('GET', '/configuracion');
+    const list = Array.isArray(data) ? data : (data.data || Object.entries(data).map(([k, v]) => ({ clave: k, valor: v })) || []);
+    if (!list.length) {
+      tb.innerHTML = '<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Sin configuraciones</td></tr>';
+      return;
+    }
+    tb.innerHTML = list.map(c => {
+      const desc = state.configDescriptions[c.clave] || c.descripcion || '';
+      return `
+        <tr id="cfg-row-${c.clave}">
+          <td><code>${c.clave}</code></td>
+          <td id="cfg-val-${c.clave}">${c.valor}</td>
+          <td class="text-muted text-sm">${desc}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="editConfig('${c.clave}', '${c.valor}')">Editar</button></td>
+        </tr>`;
+    }).join('');
+  } catch (err) {
+    tb.innerHTML = `<tr><td colspan="4" class="text-center text-muted" style="padding:20px">Error: ${err.message}</td></tr>`;
+  }
+}
+
+function editConfig(clave, currentVal) {
+  const valCell = document.getElementById('cfg-val-' + clave);
+  const row = document.getElementById('cfg-row-' + clave);
+  if (!valCell || !row) return;
+  // Replace value cell with input
+  valCell.innerHTML = `<div class="config-edit-row flex gap-2 items-center">
+    <input type="text" value="${currentVal}" id="cfg-input-${clave}" onkeydown="if(event.key==='Enter')saveConfig('${clave}')"/>
+    <button class="btn btn-primary btn-sm" onclick="saveConfig('${clave}')">Guardar</button>
+    <button class="btn btn-ghost btn-sm" onclick="loadConfig()">✕</button>
+  </div>`;
+}
+
+async function saveConfig(clave) {
+  const input = document.getElementById('cfg-input-' + clave);
+  if (!input) return;
+  const valor = input.value.trim();
+  try {
+    await api('PUT', `/configuracion/${clave}`, { valor });
+    toast('Configuración actualizada', 'success');
+    loadConfig();
+  } catch (err) {
+    toast(err.message, 'error');
+  }
+}
+
+// ===================================================
+// BOOT
+// ===================================================
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

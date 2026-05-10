@@ -1,0 +1,1609 @@
+basePath: /api/v1
+definitions:
+  github_com_helkore_rutas-backend_core_apperror.ErrorResponse:
+    description: Error response
+    properties:
+      error:
+        example: mensaje descriptivo del error
+        type: string
+    type: object
+  github_com_helkore_rutas-backend_modules_auth_application.LoginInput:
+    properties:
+      correo:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      universidad_slug:
+        type: string
+    required:
+    - correo
+    - password
+    - universidad_slug
+    type: object
+  github_com_helkore_rutas-backend_modules_auth_application.LoginOutput:
+    properties:
+      sesion:
+        $ref: '#/definitions/github_com_helkore_rutas-backend_modules_auth_domain.Sesion'
+      token:
+        type: string
+    type: object
+  github_com_helkore_rutas-backend_modules_auth_domain.Sesion:
+    properties:
+      emitido_en:
+        type: string
+      expira_en:
+        type: string
+      id:
+        type: string
+      revocado:
+        type: boolean
+      usuario_id:
+        type: string
+    type: object
+  github_com_helkore_rutas-backend_modules_eta_application.UpsertInput:
+    properties:
+      eta_segundos:
+        type: integer
+      jornada_id:
+        type: integer
+      paradero_id:
+        type: integer
+    required:
+    - eta_segundos
+    - jornada_id
+    - paradero_id
+    type: object
+  github_com_helkore_rutas-backend_modules_incidencia_application.ReportInput:
+    properties:
+      descripcion:
+        type: string
+      jornada_id:
+        type: integer
+      lat:
+        type: number
+      lng:
+        type: number
+      tipo:
+        type: string
+    required:
+    - jornada_id
+    - tipo
+    type: object
+  github_com_helkore_rutas-backend_modules_jornada_application.StartInput:
+    properties:
+      ruta_id:
+        type: integer
+      unidad_id:
+        type: integer
+    required:
+    - ruta_id
+    - unidad_id
+    type: object
+  github_com_helkore_rutas-backend_modules_ruta_application.CreateParaderoInput:
+    properties:
+      descripcion:
+        type: string
+      es_terminal:
+        type: boolean
+      lat:
+        type: number
+      lng:
+        type: number
+      nombre:
+        type: string
+    required:
+    - lat
+    - lng
+    - nombre
+    type: object
+  github_com_helkore_rutas-backend_modules_ruta_application.CreateRutaInput:
+    properties:
+      color_hex:
+        type: string
+      margen_m:
+        type: integer
+      nombre:
+        type: string
+      trazado:
+        items:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_ruta_domain.Coordenada'
+        type: array
+    required:
+    - color_hex
+    - nombre
+    type: object
+  github_com_helkore_rutas-backend_modules_ruta_application.UpdateRutaInput:
+    properties:
+      activa:
+        type: boolean
+      color_hex:
+        type: string
+      margen_m:
+        minimum: 0
+        type: integer
+      nombre:
+        type: string
+    required:
+    - color_hex
+    - nombre
+    type: object
+  github_com_helkore_rutas-backend_modules_ruta_domain.Coordenada:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+    type: object
+  github_com_helkore_rutas-backend_modules_telemetria_application.RecordInput:
+    properties:
+      lat:
+        type: number
+      lng:
+        type: number
+      precision:
+        type: number
+      rumbo:
+        type: integer
+      velocidad:
+        type: number
+    required:
+    - lat
+    - lng
+    type: object
+  modules_flota_delivery.FlotaCreateRequest:
+    properties:
+      capacidad:
+        example: 40
+        minimum: 1
+        type: integer
+      numero:
+        example: Bus-001
+        type: string
+      placa:
+        example: ABC-123
+        type: string
+    required:
+    - capacidad
+    - numero
+    - placa
+    type: object
+  modules_flota_delivery.FlotaUpdateRequest:
+    properties:
+      activa:
+        example: true
+        type: boolean
+      capacidad:
+        example: 40
+        minimum: 1
+        type: integer
+      numero:
+        example: Bus-001
+        type: string
+      placa:
+        example: ABC-123
+        type: string
+    required:
+    - capacidad
+    - numero
+    - placa
+    type: object
+  modules_universidad_delivery.UniversidadCreateRequest:
+    properties:
+      logo_url:
+        example: https://cdn.example.com/logo.png
+        type: string
+      nombre:
+        example: Universidad Nacional
+        type: string
+      slug:
+        example: uni-nacional
+        type: string
+    required:
+    - nombre
+    - slug
+    type: object
+  modules_universidad_delivery.UniversidadOutput:
+    properties:
+      activa:
+        example: true
+        type: boolean
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      logo_url:
+        type: string
+      nombre:
+        example: Universidad Nacional
+        type: string
+      slug:
+        example: uni-nacional
+        type: string
+    type: object
+  modules_usuario_delivery.UsuarioCreateRequest:
+    properties:
+      apellidos:
+        example: Pérez
+        type: string
+      codigo_upn:
+        example: U20230001
+        type: string
+      correo:
+        example: juan@uni.edu.pe
+        type: string
+      facultad:
+        example: Ingeniería
+        type: string
+      licencia:
+        example: LIC-001
+        type: string
+      nombres:
+        example: Juan
+        type: string
+      password:
+        example: secret123
+        minLength: 6
+        type: string
+      rol_id:
+        enum:
+        - 1
+        - 2
+        - 3
+        example: 1
+        type: integer
+    required:
+    - apellidos
+    - correo
+    - nombres
+    - password
+    - rol_id
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: pepo.kadin@gmail.com
+    name: Helkore Support
+  description: 'API REST y WebSocket para sistema de transporte universitario en bus.\n\n**Autenticación**:
+    incluye el JWT en el header `Authorization: Bearer <token>`.'
+  title: Rutas Backend API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Autentica al usuario con slug de universidad, correo y contraseña;
+        devuelve un JWT.
+      parameters:
+      - description: Credenciales
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_auth_application.LoginInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_modules_auth_application.LoginOutput'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      summary: Iniciar sesión
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      description: Revoca la sesión activa del token JWT enviado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Cerrar sesión
+      tags:
+      - Auth
+  /auth/me:
+    get:
+      description: Devuelve el ID de usuario, universidad, rol y sesión extraídos
+        del JWT.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Datos del usuario autenticado
+      tags:
+      - Auth
+  /conductores:
+    get:
+      description: Devuelve todos los conductores activos de la universidad.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar conductores
+      tags:
+      - Usuarios
+  /configuracion:
+    get:
+      description: Devuelve todos los parámetros del sistema. Solo administradores.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar configuraciones
+      tags:
+      - Configuración
+  /configuracion/{clave}:
+    get:
+      description: Devuelve el valor de un parámetro del sistema. Solo administradores.
+      parameters:
+      - description: Clave de la configuración
+        in: path
+        name: clave
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener configuración por clave
+      tags:
+      - Configuración
+    put:
+      consumes:
+      - application/json
+      description: Modifica el valor de un parámetro del sistema. Solo administradores.
+      parameters:
+      - description: Clave de la configuración
+        in: path
+        name: clave
+        required: true
+        type: string
+      - description: Nuevo valor
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Actualizar configuración
+      tags:
+      - Configuración
+  /flota:
+    get:
+      description: Devuelve todas las unidades de transporte de la universidad.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar flota
+      tags:
+      - Flota
+    post:
+      consumes:
+      - application/json
+      description: Registra un nuevo bus/unidad en la flota de la universidad. Solo
+        administradores.
+      parameters:
+      - description: Datos de la unidad
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/modules_flota_delivery.FlotaCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Crear unidad de transporte
+      tags:
+      - Flota
+  /flota/{id}:
+    get:
+      description: Devuelve los datos de una unidad de transporte.
+      parameters:
+      - description: ID de la unidad
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener unidad por ID
+      tags:
+      - Flota
+    put:
+      consumes:
+      - application/json
+      description: Modifica los datos de una unidad de transporte existente. Solo
+        administradores.
+      parameters:
+      - description: ID de la unidad
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Campos a actualizar
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/modules_flota_delivery.FlotaUpdateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Actualizar unidad
+      tags:
+      - Flota
+  /incidencias:
+    post:
+      consumes:
+      - application/json
+      description: El conductor registra un evento extraordinario durante la jornada
+        (accidente, falla, etc.).
+      parameters:
+      - description: Datos de la incidencia
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_incidencia_application.ReportInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reportar incidencia
+      tags:
+      - Incidencias
+  /incidencias/{id}:
+    get:
+      description: Devuelve el detalle de una incidencia específica.
+      parameters:
+      - description: ID de la incidencia
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener incidencia por ID
+      tags:
+      - Incidencias
+  /incidencias/{id}/resolver:
+    put:
+      description: Marca la incidencia como resuelta. Solo administradores.
+      parameters:
+      - description: ID de la incidencia
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Resolver incidencia
+      tags:
+      - Incidencias
+  /jornadas:
+    get:
+      description: 'Devuelve las jornadas de la universidad. Filtro opcional: ?activas=true.'
+      parameters:
+      - description: Solo jornadas activas
+        in: query
+        name: activas
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar jornadas
+      tags:
+      - Jornadas
+    post:
+      consumes:
+      - application/json
+      description: El conductor inicia su jornada de trabajo indicando la unidad y
+        ruta asignadas.
+      parameters:
+      - description: Datos de inicio de jornada
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_jornada_application.StartInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "409":
+          description: Ya existe una jornada activa
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Iniciar jornada
+      tags:
+      - Jornadas
+  /jornadas/{id}:
+    get:
+      description: Devuelve los datos de una jornada específica.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener jornada por ID
+      tags:
+      - Jornadas
+  /jornadas/{id}/auditoria:
+    get:
+      description: Devuelve todos los eventos registrados para la jornada. Solo administradores.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Log de auditoría de una jornada
+      tags:
+      - Jornadas
+  /jornadas/{id}/eta:
+    get:
+      description: Devuelve el ETA actual hacia cada paradero de la jornada.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: ETAs de una jornada
+      tags:
+      - ETA
+    post:
+      consumes:
+      - application/json
+      description: El conductor publica el tiempo estimado de llegada (segundos) al
+        próximo paradero.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ETA a publicar
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_eta_application.UpsertInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Actualizar ETA de un paradero
+      tags:
+      - ETA
+  /jornadas/{id}/eta/{paraderoID}:
+    get:
+      description: Devuelve el tiempo estimado de llegada (en segundos) al paradero
+        indicado.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID del paradero
+        in: path
+        name: paraderoID
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: ETA hacia un paradero específico
+      tags:
+      - ETA
+  /jornadas/{id}/fin:
+    put:
+      description: Marca la jornada como finalizada (activa=false) y registra la hora
+        de fin.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Finalizar jornada
+      tags:
+      - Jornadas
+  /jornadas/{id}/incidencias:
+    get:
+      description: Lista todas las incidencias reportadas durante la jornada indicada.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Incidencias de una jornada
+      tags:
+      - Incidencias
+  /jornadas/{id}/telemetria:
+    get:
+      description: Devuelve los últimos N puntos GPS de la jornada (máx. por query
+        param limit).
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Límite de registros (default 50)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Historial de telemetría
+      tags:
+      - Telemetría
+    post:
+      consumes:
+      - application/json
+      description: El conductor envía coordenadas GPS que se persisten y transmiten
+        vía WebSocket.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Datos de telemetría
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_telemetria_application.RecordInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Registrar posición GPS
+      tags:
+      - Telemetría
+  /jornadas/{id}/telemetria/latest:
+    get:
+      description: Devuelve el punto GPS más reciente de la jornada.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Última posición GPS
+      tags:
+      - Telemetría
+  /jornadas/{id}/telemetria/stream:
+    get:
+      description: Actualiza la posición en tiempo real vía WebSocket. Envía pings
+        cada 54 s; cierra si no hay pong.
+      parameters:
+      - description: ID de la jornada
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses: {}
+      security:
+      - BearerAuth: []
+      summary: Stream GPS en tiempo real (WebSocket)
+      tags:
+      - Telemetría
+  /jornadas/activa:
+    get:
+      description: Devuelve la jornada en curso del conductor autenticado.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Sin jornada activa
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Jornada activa del conductor
+      tags:
+      - Jornadas
+  /paraderos:
+    get:
+      description: Devuelve todos los paraderos activos de la universidad con coordenadas.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar paraderos
+      tags:
+      - Paraderos
+    post:
+      consumes:
+      - application/json
+      description: Registra un paradero con coordenadas PostGIS. Solo administradores.
+      parameters:
+      - description: Datos del paradero
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.CreateParaderoInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Crear paradero
+      tags:
+      - Paraderos
+  /rutas:
+    get:
+      description: Devuelve todas las rutas activas de la universidad.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar rutas
+      tags:
+      - Rutas
+    post:
+      consumes:
+      - application/json
+      description: Registra una nueva ruta de bus con trazado GeoJSON opcional. Solo
+        administradores.
+      parameters:
+      - description: Datos de la ruta
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.CreateRutaInput'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Crear ruta
+      tags:
+      - Rutas
+  /rutas/{id}:
+    get:
+      description: Devuelve una ruta con su trazado GeoJSON y la lista ordenada de
+        paraderos.
+      parameters:
+      - description: ID de la ruta
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener ruta con paraderos
+      tags:
+      - Rutas
+    put:
+      consumes:
+      - application/json
+      description: Modifica nombre, color y margen de geofencing de una ruta. Solo
+        administradores.
+      parameters:
+      - description: ID de la ruta
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Campos a actualizar
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_helkore_rutas-backend_modules_ruta_application.UpdateRutaInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Actualizar ruta
+      tags:
+      - Rutas
+  /rutas/{id}/paraderos:
+    post:
+      consumes:
+      - application/json
+      description: Vincula un paradero existente a la ruta en el orden indicado. Solo
+        administradores.
+      parameters:
+      - description: ID de la ruta
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: paradero_id y orden
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Agregar paradero a ruta
+      tags:
+      - Rutas
+  /rutas/{id}/paraderos/{paradero_id}:
+    delete:
+      description: Desvincula un paradero de la ruta. Solo administradores.
+      parameters:
+      - description: ID de la ruta
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID del paradero
+        in: path
+        name: paradero_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Quitar paradero de ruta
+      tags:
+      - Rutas
+  /universidades:
+    get:
+      description: Devuelve todas las universidades registradas. Solo administradores.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/modules_universidad_delivery.UniversidadOutput'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar universidades
+      tags:
+      - Universidades
+    post:
+      consumes:
+      - application/json
+      description: Provisionamos un nuevo tenant con la función crear_universidad().
+        Solo administradores.
+      parameters:
+      - description: Datos de la universidad
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/modules_universidad_delivery.UniversidadCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/modules_universidad_delivery.UniversidadOutput'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Crear universidad
+      tags:
+      - Universidades
+  /universidades/{id}:
+    get:
+      description: Devuelve los datos de una universidad. Solo administradores.
+      parameters:
+      - description: UUID de la universidad
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/modules_universidad_delivery.UniversidadOutput'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener universidad por ID
+      tags:
+      - Universidades
+  /usuarios:
+    get:
+      description: Devuelve todos los usuarios de la universidad del token. Solo administradores.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              additionalProperties: true
+              type: object
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Listar usuarios
+      tags:
+      - Usuarios
+    post:
+      consumes:
+      - application/json
+      description: Crea un usuario (estudiante, conductor o administrador) bajo la
+        universidad del token.
+      parameters:
+      - description: Datos del usuario
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/modules_usuario_delivery.UsuarioCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Crear usuario
+      tags:
+      - Usuarios
+  /usuarios/{id}:
+    delete:
+      description: Marca el usuario como inactivo (soft delete). Solo administradores.
+      parameters:
+      - description: UUID del usuario
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Desactivar usuario
+      tags:
+      - Usuarios
+    get:
+      description: Devuelve los datos de un usuario por su UUID.
+      parameters:
+      - description: UUID del usuario
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Obtener usuario por ID
+      tags:
+      - Usuarios
+  /usuarios/{id}/estudiante:
+    get:
+      description: Devuelve el perfil extendido de un usuario con rol estudiante.
+      parameters:
+      - description: UUID del usuario
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_helkore_rutas-backend_core_apperror.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Perfil de estudiante
+      tags:
+      - Usuarios
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT obtenido en POST /auth/login. Formato: Bearer <token>'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
